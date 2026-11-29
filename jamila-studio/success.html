@@ -124,9 +124,7 @@
   // Which package was bought: the module stores `${productId}_purchase` in localStorage
   // before payment (same dynamic resolution as /1-on-1/success.html). Never guessed.
   var JS_PKGS = { 'ai-blueprint': 'AI Blueprint - Jamila Studio', 'ai-build-sprint': 'AI Build Sprint - Jamila Studio', 'ai-partner': 'AI Partner - Jamila Studio (الشهر الأول)' };
-  var JS_PID = null;
-  try { Object.keys(JS_PKGS).forEach(function (k) { if (!JS_PID && localStorage.getItem(k + '_purchase')) JS_PID = k; }); } catch (_) {}
-  if (!JS_PID) { try { var s = sessionStorage.getItem('jamila_pkg'); if (JS_PKGS[s]) JS_PID = s; } catch (_) {} }
+  var JS_PID = null;   // generic fallback: never guess a package; the Moyasar webhook completes the order from metadata.product
   if (JS_PID) document.getElementById('retry-link').href = 'https://checkout.malearnsa.com/jamila-studio/?pkg=' + JS_PID;
 </script>
 <script src="https://malearnsa.com/checkout-module/v1/success.js"></script>
