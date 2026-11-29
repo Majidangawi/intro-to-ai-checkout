@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Jamila Studio · اختيار الباقة | MA Learn</title>
+  <!-- Private, unlisted: Majid sends this link to Jamila Studio after the consultation. Nothing links here. -->
+  <meta name="robots" content="noindex, nofollow">
+  <!-- DO NOT ADD: X-Frame-Options / X-Content-Type-Options / referrer-policy meta tags (they break the Apple Pay iframe). -->
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+
+  <!-- Design System V4 (linked, never pasted) -->
+  <link rel="stylesheet" href="https://malearnsa.com/brand/tokens.css">
+  <link rel="stylesheet" href="https://malearnsa.com/brand/ma-v4.css">
+
+  <!-- Moyasar SDK -->
+  <link rel="stylesheet" href="https://cdn.moyasar.com/mpf/1.14.0/moyasar.css" />
+  <script src="https://cdn.moyasar.com/mpf/1.14.0/moyasar.js"></script>
+
+  <!-- MA Learn shared checkout module v1 -->
+  <link rel="stylesheet" href="https://malearnsa.com/checkout-module/v1/payments.css">
+
+  <style>
+    @font-face { font-family: 'Gumela'; src: url('../brand_assets/gumela-arabic-bold.otf') format('opentype'); font-weight: 700; font-display: swap; }
+    @font-face { font-family: 'Gumela'; src: url('../brand_assets/gumela-arabic-regular.otf') format('opentype'); font-weight: 400; font-display: swap; }
+
+    /* legacy aliases used by the shared module CSS (values come from tokens.css) */
+    :root { --gold: var(--accent); --gold-lum: var(--accent-hot); --ivory: var(--ink); --silver: var(--muted); --grey: var(--faint); --card-bg: var(--card); }
+    body { min-height: 100vh; }
+    .glow-field { position: fixed; inset: 0; pointer-events: none; z-index: 0; background: var(--glow-hero); }
+
+    /* language swap: Arabic default, English on toggle */
+    [data-l="en"] { display: none !important; }
+    html[lang="en"] [data-l="ar"] { display: none !important; }
+    html[lang="en"] [data-l="en"] { display: revert !important; }
+
+    /* ── HEADER ── */
+    header.top-bar {
+      position: fixed; top: 0; width: 100%; z-index: 200;
+      padding: 14px 40px; display: flex; justify-content: space-between; align-items: center;
+      background: var(--scrim-bar); backdrop-filter: blur(12px); border-bottom: 1px solid var(--line);
+    }
+    .logo-img { height: 28px; width: auto; display: block; }
+    .lang-btn { background: var(--wash); border: 1.5px solid var(--line-strong); color: var(--muted); border-radius: var(--r-pill); padding: 6px 16px; font-family: var(--body); font-weight: 800; font-size: .82rem; cursor: pointer; }
+    .lang-btn:hover { color: var(--ink); }
+    @media (max-width: 640px) { header.top-bar { padding: 12px 18px; } }
+
+    .page { position: relative; z-index: 1; max-width: 1120px; margin: 0 auto; padding: 112px 18px 72px; }
+
+    /* ── HERO ── */
+    .hero { text-align: center; margin-bottom: 40px; }
+    .hero .eyebrow-pill {
+      display: inline-flex; align-items: center; gap: 10px;
+      border: 1.5px solid var(--line-strong); border-radius: var(--r-pill);
+      padding: 7px 18px; background: var(--wash); color: var(--muted);
+      font-size: var(--fs-label); font-weight: 800; margin-bottom: 18px;
+    }
+    .hero .eyebrow-pill::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: var(--accent); }
+    .hero h1 { font-family: var(--disp); font-weight: 700; font-size: clamp(1.6rem, 4.6vw, 2.5rem); line-height: var(--lh-disp); margin-bottom: 14px; }
+    .hero .sub { color: var(--muted); font-size: var(--fs-lead, 1.05rem); max-width: 620px; margin: 0 auto; }
+
+    /* ── PACKAGES ── */
+    .pkgs { display: grid; grid-template-columns: 1fr; gap: 18px; align-items: stretch; }
+    .pkg { background: var(--card); border: 1.5px solid var(--line); border-radius: var(--r-lg); padding: 30px 26px; display: flex; flex-direction: column; text-align: start; }
+    .pkg.main { border-color: var(--accent-line); box-shadow: var(--shadow-raised); order: -1; }
+    .pkg .chip { align-self: flex-start; margin-bottom: 14px; }
+    .pkg-name { font-family: var(--disp); font-weight: 700; font-size: 1.45rem; line-height: 1.3; direction: ltr; text-align: start; unicode-bidi: plaintext; }
+    .pkg-tag { color: var(--muted); font-weight: 700; font-size: .92rem; margin-top: 4px; }
+    .pkg-price { margin: 22px 0 4px; display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+    .pkg-price .num { font-family: var(--disp); font-weight: 700; font-size: 2.3rem; line-height: 1; color: var(--ink); }
+    .pkg.main .pkg-price .num { color: var(--accent-hot); }
+    .pkg-price .cur { color: var(--muted); font-weight: 800; font-size: .95rem; }
+    .pkg-terms { color: var(--faint); font-weight: 700; font-size: .84rem; margin-bottom: 20px; }
+    .pkg ul { list-style: none; display: flex; flex-direction: column; gap: 11px; margin-bottom: 26px; flex: 1; }
+    .pkg li { display: flex; gap: 10px; align-items: flex-start; color: var(--muted); font-size: .93rem; line-height: 1.75; }
+    .pkg li svg { flex-shrink: 0; margin-top: 6px; }
+    .pkg li b { color: var(--ink); font-weight: 800; }
+    .pkg .btn { width: 100%; }
+    @media (min-width: 980px) {
+      .pkgs { grid-template-columns: 1fr 1.08fr 1fr; }
+      .pkg.main { order: 0; transform: translateY(-8px); }
+    }
+    .note { margin: 30px auto 0; max-width: 760px; text-align: center; color: var(--faint); font-size: .86rem; line-height: 1.9; }
+    .note a { color: var(--accent-hot); text-decoration: none; font-weight: 700; }
+
+    /* ── CHECKOUT ── */
+    #checkout-view { display: none; max-width: 860px; margin: 0 auto; }
+    .co-head { text-align: center; margin-bottom: 26px; }
+    .co-head h1 { font-family: var(--disp); font-weight: 700; font-size: clamp(1.4rem, 4.4vw, 2rem); line-height: var(--lh-disp); margin-bottom: 8px; direction: ltr; unicode-bidi: plaintext; }
+    .co-head .sub { color: var(--muted); font-weight: 600; font-size: .95rem; }
+    .change-link { display: inline-block; margin-top: 12px; background: none; border: none; color: var(--accent-hot); font-family: var(--body); font-weight: 800; font-size: .86rem; cursor: pointer; text-decoration: underline; text-underline-offset: 4px; }
+
+    .co-grid { display: grid; grid-template-columns: 1fr; gap: 16px; align-items: start; }
+    .co-form-col { display: flex; flex-direction: column; gap: 16px; order: 2; }
+    .co-summary-col { order: 1; }
+    .co-card { background: var(--card); border: 1.5px solid var(--line); border-radius: var(--r-lg); padding: 26px 22px; }
+    .divider { height: 1px; background: linear-gradient(to left, transparent, var(--accent-line), transparent); }
+    .co-summary-toggle {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 16px 20px; background: var(--accent-soft); border: 1.5px solid var(--accent-line);
+      border-radius: var(--r-md); cursor: pointer; user-select: none; gap: 12px;
+    }
+    .co-summary-toggle-info { display: flex; flex-direction: column; gap: 2px; }
+    .co-summary-toggle-label { font-size: var(--fs-label); color: var(--muted); font-weight: 600; }
+    .co-summary-toggle-course { font-size: .9rem; font-weight: 800; color: var(--ink); }
+    .co-summary-toggle-right { display: flex; align-items: center; gap: 10px; }
+    .co-summary-toggle-price { color: var(--accent-hot); font-weight: 800; font-size: 1.05rem; }
+    .co-summary-chevron { color: var(--accent); font-size: .65rem; transition: transform .25s; line-height: 1; }
+    .co-summary-chevron.open { transform: rotate(180deg); }
+    .co-summary-body { overflow: hidden; max-height: 0; transition: max-height .35s var(--ease); }
+    .co-summary-body.open { max-height: 900px; }
+    .co-summary-inner { padding: 22px 20px; border: 1.5px solid var(--line); border-top: none; border-radius: 0 0 var(--r-md) var(--r-md); background: var(--card); }
+    .sum-list { display: flex; flex-direction: column; gap: 8px; font-size: .8rem; color: var(--faint); }
+    .sum-list div { display: flex; gap: 8px; align-items: flex-start; line-height: 1.7; }
+    .sum-list svg { flex-shrink: 0; margin-top: 4px; }
+    @media (min-width: 680px) {
+      .co-grid { grid-template-columns: 1fr 300px; gap: 24px; }
+      .co-form-col { order: 1; }
+      .co-summary-col { order: 2; position: sticky; top: 92px; }
+      .co-summary-toggle { display: none; }
+      .co-summary-body { max-height: none !important; overflow: visible; transition: none; }
+      .co-summary-inner { border: 1.5px solid var(--line); border-radius: var(--r-lg); padding: 26px 24px; }
+    }
+
+    /* Module re-skin: page-level overrides of payments.css defaults (module files untouched) */
+    .co-input { background: var(--bg-2); border: 1.5px solid var(--line-strong); color: var(--ink); border-radius: var(--r-sm); font-family: var(--body); }
+    .co-input:focus { border-color: var(--accent); }
+    .co-input::placeholder { color: var(--faint-2); }
+    html[lang="en"] .co-input { text-align: left !important; }
+    .co-label { color: var(--faint); font-weight: 700; }
+    .co-step-badge { background: var(--accent); color: var(--on-accent); font-weight: 900; }
+    .co-section-title { color: var(--ink); font-family: var(--disp); font-size: 1.02rem; }
+    .co-proceed-btn { background: var(--grad-accent); color: var(--on-accent); border-radius: var(--r-pill); font-family: var(--body); font-weight: 800; box-shadow: var(--shadow-accent); transition: transform .25s var(--ease), box-shadow .25s var(--ease); }
+    .co-proceed-btn:hover { background: var(--grad-accent); transform: var(--lift); box-shadow: var(--shadow-accent-hover); }
+    .co-secure-note { color: var(--ok); }
+    .co-bank-btn { background: var(--wash); color: var(--ink); border: 1.5px solid var(--line-strong); border-radius: var(--r-sm); font-family: var(--body); font-weight: 800; }
+    .co-bank-btn:hover { background: var(--wash-2); border-color: var(--line-strong); }
+    .co-bank-badge { background: var(--wash-2); color: var(--muted); font-family: var(--body); }
+    .co-or-divider { color: var(--faint); }
+    .co-or-divider::before, .co-or-divider::after { background: var(--line); }
+    .mysr-form input { background: var(--bg-2) !important; color: var(--ink) !important; border: 1.5px solid var(--line-strong) !important; border-radius: var(--r-sm) !important; }
+    .mysr-form input:focus { border-color: var(--accent) !important; }
+    .mysr-form label { color: var(--faint) !important; }
+    .mysr-form .mysr-pay-button { background: var(--grad-accent) !important; color: var(--on-accent) !important; font-weight: 800 !important; border-radius: var(--r-pill) !important; }
+    .mysr-form .mysr-apple-pay-button { border-radius: var(--r-sm) !important; }
+    .hidden-module { display: none !important; }
+    @media (prefers-reduced-motion: reduce) { .pkg.main { transform: none !important; } }
+  </style>
+</head>
+<body>
+
+<div class="glow-field"></div>
+
+<header class="top-bar">
+  <a href="https://malearnsa.com/" title="MA Learn"><img class="logo-img" src="../brand_assets/logo-malearn-white.png" alt="MA Learn"></a>
+  <button class="lang-btn" type="button" id="lang-btn" onclick="toggleLang()"><span data-l="ar">English</span><span data-l="en">العربية</span></button>
+</header>
+
+<main class="page">
+
+  <!-- ══ VIEW 1: choose a package ══ -->
+  <section id="choose-view">
+    <div class="hero">
+      <p class="eyebrow-pill"><span data-l="ar">خاص بـ Jamila Studio · من ماجد عنقاوي</span><span data-l="en">For Jamila Studio · from Majid Angawi</span></p>
+      <h1>
+        <span data-l="ar">اختاروا الباقة التي تناسب الاستوديو</span>
+        <span data-l="en">Choose the package that fits the studio</span>
+      </h1>
+      <p class="sub">
+        <span data-l="ar">بعد جلسة الاستشارة، هذه ثلاث طرق لنكمل العمل معًا. اختاروا واحدة، وأكملوا الدفع في الخطوة التالية.</span>
+        <span data-l="en">After our consultation, here are three ways to keep working together. Pick one and complete the payment in the next step.</span>
+      </p>
+    </div>
+
+    <div class="pkgs">
+
+      <!-- AI Blueprint -->
+      <article class="pkg">
+        <h2 class="pkg-name">AI Blueprint</h2>
+        <p class="pkg-tag"><span data-l="ar">مخطط مكتوب لكل طلباتكم</span><span data-l="en">A written plan for all your requests</span></p>
+        <div class="pkg-price"><span class="num">3,500</span><span class="cur"><span data-l="ar">ريال سعودي</span><span data-l="en">SAR</span></span></div>
+        <p class="pkg-terms"><span data-l="ar">يُدفع مرة واحدة</span><span data-l="en">One payment</span></p>
+        <ul>
+          <li><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--accent-hot)" stroke-width="2.6" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+            <span><span data-l="ar"><b>جلستان:</b> نرسم فيهما الوضع الحالي (Map)، ثم نصمّم الحل (Design)</span><span data-l="en"><b>Two sessions:</b> we map how the studio runs today, then design the solution</span></span></li>
+          <li><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--accent-hot)" stroke-width="2.6" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+            <span><span data-l="ar"><b>مخطط مكتوب</b> يغطي كل طلباتكم: ماذا نبني، وبأي ترتيب، وبأي أدوات، وكم تكلّف الأدوات شهريًا</span><span data-l="en"><b>A written blueprint</b> covering all your requests: what to build, in what order, with which tools, and what the tools cost each month</span></span></li>
+          <li><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--accent-hot)" stroke-width="2.6" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+            <span><span data-l="ar">تبنون أنتم أو فريقكم وفق المخطط</span><span data-l="en">You or your team build from it</span></span></li>
+        </ul>
+        <button class="btn btn-ghost" type="button" onclick="choosePkg('ai-blueprint')"><span data-l="ar">اختيار AI Blueprint</span><span data-l="en">Choose AI Blueprint</span></button>
+      </article>
+
+      <!-- AI Build Sprint (main) -->
+      <article class="pkg main">
+        <span class="chip chip-live"><span data-l="ar">الباقة التي ننصح بها</span><span data-l="en">Our recommendation</span></span>
+        <h2 class="pkg-name">AI Build Sprint</h2>
+        <p class="pkg-tag"><span data-l="ar">نبني معكم الأنظمة، جلسة بعد جلسة</span><span data-l="en">We build the systems with you, session by session</span></p>
+        <div class="pkg-price"><span class="num">12,000</span><span class="cur"><span data-l="ar">ريال سعودي</span><span data-l="en">SAR</span></span></div>
+        <p class="pkg-terms"><span data-l="ar">يُدفع مرة واحدة · ٦ جلسات خلال ٦ أسابيع</span><span data-l="en">One payment · 6 sessions over 6 weeks</span></p>
+        <ul>
+          <li><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--accent-hot)" stroke-width="2.6" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+            <span><span data-l="ar"><b>الجلسة ١:</b> نرسم الوضع الحالي (Map) · <b>الجلسة ٢:</b> نصمّم الحل (Design)</span><span data-l="en"><b>Session 1:</b> Map how the studio runs today · <b>Session 2:</b> Design the solution</span></span></li>
+          <li><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--accent-hot)" stroke-width="2.6" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+            <span><span data-l="ar"><b>الجلسات ٣ إلى ٥:</b> نبني في كل جلسة نظامًا واحدًا يعمل، مباشرةً معكم</span><span data-l="en"><b>Sessions 3–5:</b> each session, we build one working workflow live with you</span></span></li>
+          <li><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--accent-hot)" stroke-width="2.6" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+            <span><span data-l="ar"><b>الجلسة ٦:</b> التسليم (Handover)، ليعمل فريقكم بالأنظمة دون الحاجة إلينا</span><span data-l="en"><b>Session 6:</b> Handover, so your team runs the systems without us</span></span></li>
+          <li><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--accent-hot)" stroke-width="2.6" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+            <span><span data-l="ar"><b>دعم عبر واتساب</b> طوال الأسابيع الستة، والرد خلال ٤٨ ساعة</span><span data-l="en"><b>WhatsApp support</b> for the 6 weeks, with replies within 48 hours</span></span></li>
+        </ul>
+        <button class="btn btn-primary" type="button" onclick="choosePkg('ai-build-sprint')"><span data-l="ar">اختيار AI Build Sprint</span><span data-l="en">Choose AI Build Sprint</span></button>
+      </article>
+
+      <!-- AI Partner -->
+      <article class="pkg">
+        <h2 class="pkg-name">AI Partner</h2>
+        <p class="pkg-tag"><span data-l="ar">شراكة شهرية مستمرة</span><span data-l="en">An ongoing monthly partnership</span></p>
+        <div class="pkg-price"><span class="num">7,500</span><span class="cur"><span data-l="ar">ريال سعودي / شهريًا</span><span data-l="en">SAR / month</span></span></div>
+        <p class="pkg-terms"><span data-l="ar">التزام لمدة ٣ أشهر على الأقل</span><span data-l="en">3-month minimum</span></p>
+        <ul>
+          <li><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--accent-hot)" stroke-width="2.6" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+            <span><span data-l="ar"><b>من ٢ إلى ٣ جلسات</b> في الشهر</span><span data-l="en"><b>2–3 sessions</b> a month</span></span></li>
+          <li><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--accent-hot)" stroke-width="2.6" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+            <span><span data-l="ar"><b>مراجعات بين الجلسات:</b> ترسلون العمل، ونردّ بملاحظاتنا دون انتظار موعد</span><span data-l="en"><b>Reviews between sessions:</b> send the work, get our notes without waiting for a session</span></span></li>
+          <li><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--accent-hot)" stroke-width="2.6" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+            <span><span data-l="ar">دفعة اليوم تغطي <b>الشهر الأول</b>، ويصلكم رابط دفع لكلٍّ من الشهرين الثاني والثالث</span><span data-l="en">Today's payment covers <b>month 1</b>; a payment link follows for month 2 and for month 3</span></span></li>
+        </ul>
+        <button class="btn btn-ghost" type="button" onclick="choosePkg('ai-partner')"><span data-l="ar">اختيار AI Partner</span><span data-l="en">Choose AI Partner</span></button>
+      </article>
+
+    </div>
+
+    <p class="note">
+      <span data-l="ar">اشتراكات الأدوات يدفعها الاستوديو مباشرة لمزوّديها، ولا تدخل في سعر الباقة. الأسعار بالريال السعودي.<br>لأي سؤال، راسلونا عبر <a href="https://wa.me/966506302522" target="_blank" rel="noopener">واتساب</a> أو على <a href="mailto:support@malearnsa.com" dir="ltr">support@malearnsa.com</a></span>
+      <span data-l="en">Tool subscriptions are paid by the studio directly to each provider and are not part of the package price. Prices are in Saudi riyals.<br>Questions? Message us on <a href="https://wa.me/966506302522" target="_blank" rel="noopener">WhatsApp</a> or at <a href="mailto:support@malearnsa.com">support@malearnsa.com</a></span>
+    </p>
+  </section>
+
+  <!-- ══ VIEW 2: checkout for the chosen package ══ -->
+  <section id="checkout-view">
+    <div class="co-head">
+      <p class="eyebrow-pill" style="display:inline-flex;align-items:center;gap:10px;border:1.5px solid var(--line-strong);border-radius:var(--r-pill);padding:7px 18px;background:var(--wash);color:var(--muted);font-size:var(--fs-label);font-weight:800;margin-bottom:14px;"><span data-l="ar">إتمام الدفع · Jamila Studio</span><span data-l="en">Checkout · Jamila Studio</span></p>
+      <h1 id="co-title">AI Build Sprint</h1>
+      <p class="sub" id="co-sub"></p>
+      <button class="change-link" type="button" onclick="changePkg()"><span data-l="ar">تغيير الباقة</span><span data-l="en">Change package</span></button>
+    </div>
+
+    <div class="co-grid">
+      <!-- FORM COLUMN -->
+      <div class="co-form-col">
+
+        <!-- STEP 1: contact + payment methods -->
+        <div class="co-card" id="step-contact">
+          <div class="co-section-title"><span class="co-step-badge">١</span><span data-l="ar">بياناتكم</span><span data-l="en">Your details</span></div>
+          <div class="co-field">
+            <label class="co-label" for="name"><span data-l="ar">الاسم الكامل</span><span data-l="en">Full name</span></label>
+            <input id="name" class="co-input" type="text" autocomplete="name">
+          </div>
+          <div class="co-field">
+            <label class="co-label" for="email"><span data-l="ar">البريد الإلكتروني</span><span data-l="en">Email</span></label>
+            <input id="email" class="co-input" type="email" placeholder="you@example.com" dir="ltr" style="text-align:right;" autocomplete="email">
+          </div>
+          <div class="co-field">
+            <label class="co-label" for="phone"><span data-l="ar">رقم الجوال (واتساب)</span><span data-l="en">Mobile (WhatsApp)</span></label>
+            <input id="phone" class="co-input" type="tel" placeholder="05xxxxxxxx" dir="ltr" style="text-align:right;" autocomplete="tel">
+          </div>
+
+          <!-- Module-required code DOM (no codes on this page: kept hidden) -->
+          <div class="hidden-module" aria-hidden="true">
+            <input id="coupon-input" type="text" tabindex="-1">
+            <button id="coupon-btn" type="button" tabindex="-1"></button>
+            <p id="coupon-msg"></p>
+          </div>
+
+          <!-- Module fills this with the configured methods (card + bank transfer) -->
+          <div id="ma-payment-methods" style="margin-top:20px;"></div>
+        </div>
+
+        <!-- STEP 2: card payment (shown by the module after Continue) -->
+        <div class="co-card" style="display:none;" id="step-payment">
+          <div class="co-section-title" style="display:flex;justify-content:space-between;align-items:center;">
+            <span style="display:flex;align-items:center;gap:10px;"><span class="co-step-badge">٢</span><span data-l="ar">الدفع بالبطاقة</span><span data-l="en">Card payment</span></span>
+            <button id="edit-contact-btn" type="button" style="background:none;border:none;color:var(--accent-hot);font-size:.78rem;cursor:pointer;font-family:var(--body);font-weight:700;"><span data-l="ar">تعديل</span><span data-l="en">Edit</span></button>
+          </div>
+          <div style="margin-bottom:18px;padding:15px 17px;background:var(--bg-2);border:1.5px solid var(--line);border-radius:var(--r-md);">
+            <div style="display:flex;flex-direction:column;gap:6px;font-size:.85rem;color:var(--muted);">
+              <div><span style="color:var(--faint);"><span data-l="ar">الاسم:</span><span data-l="en">Name:</span></span> <span id="sum-name"></span></div>
+              <div><span style="color:var(--faint);"><span data-l="ar">البريد:</span><span data-l="en">Email:</span></span> <span id="sum-email" dir="ltr"></span></div>
+              <div><span style="color:var(--faint);"><span data-l="ar">الجوال:</span><span data-l="en">Mobile:</span></span> <span id="sum-phone" dir="ltr"></span></div>
+              <div id="sum-coupon-row" style="display:none;"><span id="sum-coupon"></span></div>
+            </div>
+          </div>
+          <div id="moyasar-form" class="mysr-form"></div>
+        </div>
+      </div>
+
+      <!-- SUMMARY COLUMN -->
+      <div class="co-summary-col">
+        <div class="co-summary-toggle" onclick="toggleSummary()">
+          <div class="co-summary-toggle-info">
+            <span class="co-summary-toggle-label"><span data-l="ar">ملخص الطلب</span><span data-l="en">Order summary</span></span>
+            <span class="co-summary-toggle-course" id="toggle-name">AI Build Sprint</span>
+          </div>
+          <div class="co-summary-toggle-right">
+            <span class="co-summary-toggle-price" id="toggle-total">12000 ر.س</span>
+            <span class="co-summary-chevron" id="summary-chevron">▼</span>
+          </div>
+        </div>
+        <div class="co-summary-body" id="summary-body">
+          <div class="co-summary-inner">
+            <div style="margin-bottom:16px;">
+              <p style="font-size:1rem;font-weight:700;margin-bottom:3px;font-family:var(--disp);direction:ltr;unicode-bidi:plaintext;text-align:start;" id="sum-pkg-name">AI Build Sprint</p>
+              <p style="font-size:.76rem;color:var(--faint);font-weight:600;"><span data-l="ar">Jamila Studio · مع ماجد عنقاوي</span><span data-l="en">Jamila Studio · with Majid Angawi</span></p>
+            </div>
+            <div class="divider" style="margin-bottom:14px;"></div>
+            <div style="display:flex;flex-direction:column;gap:8px;font-size:.85rem;">
+              <div style="display:flex;justify-content:space-between;">
+                <span style="color:var(--faint);"><span data-l="ar">السعر</span><span data-l="en">Price</span></span>
+                <span id="original-price">12000 ر.س</span>
+              </div>
+              <div id="discount-row" style="display:none;justify-content:space-between;">
+                <span style="color:var(--faint);">-</span><span id="discount-amount"></span>
+              </div>
+            </div>
+            <div class="divider" style="margin:14px 0;"></div>
+            <div style="display:flex;justify-content:space-between;font-weight:800;">
+              <span><span data-l="ar">الإجمالي</span><span data-l="en">Total</span></span>
+              <span id="total-price" style="color:var(--accent-hot);font-size:1.1rem;">12000 ر.س</span>
+            </div>
+            <p id="summary-coupon" style="display:none;"></p>
+            <div style="margin-top:16px;padding-top:14px;border-top:1px solid var(--line);">
+              <div class="sum-list" id="sum-list"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<!-- MA Learn shared footer module v1 -->
+<link rel="stylesheet" href="https://malearnsa.com/footer-module/v1/footer.css">
+<div id="ma-footer"></div>
+<script src="https://malearnsa.com/footer-module/v1/footer.js"></script>
+
+<script>
+  // ── Packages (server prices live in token-validator; these must match) ──
+  var PKGS = {
+    'ai-blueprint': {
+      price: 3500, nameAr: 'AI Blueprint - Jamila Studio',
+      subAr: '3,500 ريال سعودي · يُدفع مرة واحدة', subEn: '3,500 SAR · one payment',
+      listAr: ['جلستان: Map ثم Design', 'المخطط المكتوب لكل طلباتكم', 'يصلكم تأكيد الطلب على البريد، ويتواصل معكم ماجد عبر واتساب لتحديد الجلسة الأولى'],
+      listEn: ['Two sessions: Map, then Design', 'The written blueprint for all your requests', 'Order confirmation by email; Majid contacts you on WhatsApp to book session 1']
+    },
+    'ai-build-sprint': {
+      price: 12000, nameAr: 'AI Build Sprint - Jamila Studio',
+      subAr: '12,000 ريال سعودي · يُدفع مرة واحدة · ٦ جلسات خلال ٦ أسابيع', subEn: '12,000 SAR · one payment · 6 sessions over 6 weeks',
+      listAr: ['٦ جلسات خلال ٦ أسابيع', 'نظام يعمل في كل جلسة بناء (٣ إلى ٥)', 'دعم عبر واتساب والرد خلال ٤٨ ساعة', 'يصلكم تأكيد الطلب على البريد، ويتواصل معكم ماجد عبر واتساب لتحديد الجلسة الأولى'],
+      listEn: ['6 sessions over 6 weeks', 'One working workflow per build session (3–5)', 'WhatsApp support, replies within 48 hours', 'Order confirmation by email; Majid contacts you on WhatsApp to book session 1']
+    },
+    'ai-partner': {
+      price: 7500, nameAr: 'AI Partner - Jamila Studio (الشهر الأول)',
+      subAr: '7,500 ريال سعودي شهريًا · التزام ٣ أشهر على الأقل · دفعة اليوم = الشهر الأول', subEn: '7,500 SAR / month · 3-month minimum · today = month 1',
+      listAr: ['دفعة اليوم تغطي الشهر الأول', 'يصلكم رابط دفع للشهر الثاني ثم للثالث', 'من ٢ إلى ٣ جلسات في الشهر، ومراجعات بين الجلسات', 'يتواصل معكم ماجد عبر واتساب لتحديد الجلسة الأولى'],
+      listEn: ['Today’s payment covers month 1', 'A payment link follows for month 2, then month 3', '2–3 sessions a month, plus reviews between sessions', 'Majid contacts you on WhatsApp to book session 1']
+    }
+  };
+  var TITLES = { 'ai-blueprint': 'AI Blueprint', 'ai-build-sprint': 'AI Build Sprint', 'ai-partner': 'AI Partner' };
+
+  // ── Language (Arabic default; ?lang=en or the toggle) ──
+  function setLang(l) {
+    var en = (l === 'en');
+    document.documentElement.lang = en ? 'en' : 'ar';
+    document.documentElement.dir  = en ? 'ltr' : 'rtl';
+    document.body.style.direction = en ? 'ltr' : 'rtl';
+    try { localStorage.setItem('jamila_lang', en ? 'en' : 'ar'); } catch (_) {}
+  }
+  function toggleLang() { setLang(document.documentElement.lang === 'en' ? 'ar' : 'en'); }
+  (function () {
+    var q = new URLSearchParams(location.search).get('lang');
+    var saved = null; try { saved = localStorage.getItem('jamila_lang'); } catch (_) {}
+    setLang(q || saved || 'ar');
+  })();
+
+  // ── Package choice: store, then reload so the module is initialised exactly once ──
+  function choosePkg(id) {
+    if (!PKGS[id]) return;
+    try { sessionStorage.setItem('jamila_pkg', id); } catch (_) {}
+    location.href = location.pathname + '?pkg=' + encodeURIComponent(id);
+  }
+  function changePkg() {
+    try { sessionStorage.removeItem('jamila_pkg'); } catch (_) {}
+    location.href = location.pathname;
+  }
+  function toggleSummary() {
+    var open = document.getElementById('summary-body').classList.toggle('open');
+    document.getElementById('summary-chevron').classList.toggle('open', open);
+  }
+
+  var CHOSEN = (function () {
+    var q = new URLSearchParams(location.search).get('pkg');
+    if (q && PKGS[q]) { try { sessionStorage.setItem('jamila_pkg', q); } catch (_) {} return q; }
+    var s = null; try { s = sessionStorage.getItem('jamila_pkg'); } catch (_) {}
+    return (s && PKGS[s]) ? s : null;
+  })();
+
+  if (CHOSEN) {
+    var P = PKGS[CHOSEN];
+    document.getElementById('choose-view').style.display = 'none';
+    document.getElementById('checkout-view').style.display = 'block';
+    document.getElementById('co-title').textContent = TITLES[CHOSEN];
+    document.getElementById('toggle-name').textContent = TITLES[CHOSEN];
+    document.getElementById('sum-pkg-name').textContent = TITLES[CHOSEN];
+    var sub = document.getElementById('co-sub');
+    sub.innerHTML = '<span data-l="ar"></span><span data-l="en"></span>';
+    sub.children[0].textContent = P.subAr; sub.children[1].textContent = P.subEn;
+    ['original-price', 'total-price', 'toggle-total'].forEach(function (id) { document.getElementById(id).textContent = P.price + ' ر.س'; });
+    var tick = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="var(--accent-hot)" stroke-width="2.5" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>';
+    var list = document.getElementById('sum-list');
+    P.listAr.forEach(function (t, i) {
+      var row = document.createElement('div');
+      row.innerHTML = tick + '<span><span data-l="ar"></span><span data-l="en"></span></span>';
+      row.querySelector('[data-l="ar"]').textContent = t;
+      row.querySelector('[data-l="en"]').textContent = P.listEn[i] || t;
+      list.appendChild(row);
+    });
+    window.MaCheckoutConfig = {
+      productId:     CHOSEN,
+      productNameAr: P.nameAr,
+      basePrice:     P.price,
+      successUrl:    'https://checkout.malearnsa.com/jamila-studio/success.html',
+      methods:       ['moyasar', 'bank']
+    };
+  }
+</script>
+<script src="https://malearnsa.com/checkout-module/v1/payments.js"></script>
+<script>
+  if (window.MaCheckoutConfig) MaCheckout.init(window.MaCheckoutConfig);
+</script>
+
+</body>
+</html>
