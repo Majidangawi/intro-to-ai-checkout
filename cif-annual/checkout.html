@@ -439,7 +439,7 @@
   }
   function launchNote(d, usd) {
     var L = d.launch, n = usd ? d.next.usd : d.next.sar;
-    return 'هذا سعر الانطلاق، لأول ' + AR(L.seats_total) + ' ' + members(L.seats_total) + ' ينضمون أو حتى ' + launchWhen(L) + '، أيهما أسبق، ثم يصبح السعر ' +
+    return 'هذا سعر الانطلاق، لأول ' + AR(L.seats_total) + ' ' + members(L.seats_total) + ' ينضمون، ثم يصبح السعر ' +   // the end date is no longer shown: the launch price has no end date (Majid, 30 Nov 2026)
            fmt(n) + ' ' + (usd ? dollar(n) : riyal(n)) + '. ' + KEEP;
   }
   function priceNote(d) {
