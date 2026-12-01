@@ -85,9 +85,13 @@
 <script>
 (function () {
   'use strict';
+  // One general page for every AI Build Sprint client (Majid, 2026-12-01): type the email → the sessions page opens.
+  // Neutral Arabic everywhere (the form of address is not asked). The browser remembers the client after the first visit.
   var EXEC = 'https://script.google.com/macros/s/AKfycby7Y7cxCi95y7rlDNSmEg-xxv_tEMzOpRn63S2Y1ks7yszKF67cPo4a03Nzm_oFfdVSWA/exec';
+  var KEY = 'ma_sprint_v1';
   var qs = new URLSearchParams(location.search);
   var C = qs.get('c') || '', S = qs.get('s') || '';
+  if (!C || !S) { try { var mem = JSON.parse(localStorage.getItem(KEY) || 'null'); if (mem && mem.c && mem.s) { C = mem.c; S = mem.s; } } catch (e) {} }
   var app = document.getElementById('app');
   var state = { data: null, openKey: null, mode: null, id: null, days: [], day: null, slot: null, slotLabel: '' };
 
@@ -99,98 +103,69 @@
   function post(body) { return fetch(EXEC, { method: 'POST', body: JSON.stringify(body) }).then(function (r) { return r.json(); }); }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   function ar(n) { return String(n).replace(/[0-9]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'.charAt(+d); }); }
-  function g(f, m) { return state.data && state.data.client.gender === 'm' ? m : f; }
   function key(s) { return s.kind + '-' + s.n; }
+  function remember() { try { localStorage.setItem(KEY, JSON.stringify({ c: C, s: S })); } catch (e) {} }
+  function forget() { try { localStorage.removeItem(KEY); } catch (e) {} C = ''; S = ''; }
+  function cleanUrl() { if (location.search) history.replaceState(null, '', location.pathname); }
 
   function errText(code) {
     var map = {
-      slot_taken: g('هذا الموعد لم يعد متاحًا، اختاري موعدًا آخر.', 'هذا الموعد لم يعد متاحًا، اختر موعدًا آخر.'),
-      slot_unavailable: g('هذا الموعد غير متاح، اختاري موعدًا آخر.', 'هذا الموعد غير متاح، اختر موعدًا آخر.'),
-      outside_window: g('هذا الموعد خارج المدة المسموحة لهذه الجلسة، اختاري موعدًا آخر.', 'هذا الموعد خارج المدة المسموحة لهذه الجلسة، اختر موعدًا آخر.'),
+      slot_taken: 'هذا الموعد لم يعد متاحًا. يُرجى اختيار موعد آخر.',
+      slot_unavailable: 'هذا الموعد غير متاح. يُرجى اختيار موعد آخر.',
+      outside_window: 'هذا الموعد خارج المدة المسموحة لهذه الجلسة. يُرجى اختيار موعد آخر.',
       already_booked: 'هذه الجلسة محجوزة بالفعل.',
       previous_first: 'تُحجز هذه الجلسة بعد حجز الجلسة التي قبلها.',
       too_late: 'لا يمكن تغيير الموعد قبله بأقل من أربع وعشرين ساعة.',
       limit_reached: 'استُخدم تغيير الموعد المتاح لهذه الجلسة.',
-      busy_retry: g('الخدمة مشغولة لحظيًا، حاولي مرة أخرى.', 'الخدمة مشغولة لحظيًا، حاول مرة أخرى.')
+      busy_retry: 'الخدمة مشغولة لحظيًا. يُرجى المحاولة مرة أخرى.'
     };
     return map[code] || 'حدث خطأ. يُرجى المحاولة مرة أخرى أو مراسلتنا على support@malearnsa.com';
   }
   function lockedText(reason) {
-    if (reason === 'awaiting_answers') return g('يُفتح حجزها بعد وصول ما طلبناه منكِ، وتكون بعده بأسبوع على الأقل، لنستعد للبناء.',
-                                                 'يُفتح حجزها بعد وصول ما طلبناه منك، وتكون بعده بأسبوع على الأقل، لنستعد للبناء.');
-    if (reason === 'no_room') return g('لا يوجد متسع قبل الجلسة التالية. غيّري موعد الجلسة التالية، أو راسلينا.', 'لا يوجد متسع قبل الجلسة التالية. غيّر موعد الجلسة التالية، أو راسلنا.');
+    if (reason === 'awaiting_answers') return 'يُفتح حجزها بعد وصول ما طلبناه، وتكون بعده بأسبوع على الأقل، لنستعد للبناء.';
+    if (reason === 'no_room') return 'لا يوجد متسع قبل الجلسة التالية. يمكن تغيير موعد الجلسة التالية، أو مراسلتنا.';
     return 'تُحجز بعد حجز الجلسة التي قبلها.';
-  }
-
-  function load(flash) {
-    if (!C || !S) return showRequest();
-    get({ action: 'sprint_portal', cid: C, sig: S }).then(function (d) {
-      if (d && d.error === 'inactive') return inactive();
-      if (d && d.error === 'invalid_link') return showRequest('هذا الرابط غير صالح. يمكن طلب رابط جديد من هنا.');
-      if (!d || !d.ok) return loadFailed();
-      state.data = d;
-      if (d.client.needs_profile) return showProfile();
-      render(flash);
-    }).catch(loadFailed);
   }
   var HERO = '<section class="hero"><h1 class="disp">جلسات <span class="hl">البناء</span></h1>';
 
-  // 1) General page: the client types the email the Sprint was bought with; the personal link goes to that inbox.
-  function showRequest(note) {
-    app.innerHTML = HERO + '<p class="lead">صفحة حجز جلسات باقة AI Build Sprint. يصل رابط صفحة الجلسات الخاصة بك إلى البريد الإلكتروني الذي تم الاشتراك به في الباقة.</p></section>' +
-      '<form class="card form-card" id="req" novalidate>' + (note ? '<p class="msg err" style="margin:0 0 14px">' + esc(note) + '</p>' : '') +
+  // 1) The general page: email → sessions.
+  function showEnter(note, isErr) {
+    app.innerHTML = HERO + '<p class="lead">صفحة حجز جلسات باقة AI Build Sprint. يكفي إدخال البريد الإلكتروني الذي تم الاشتراك به.</p></section>' +
+      '<form class="card form-card" id="enter" novalidate>' + (note ? '<p class="msg ' + (isErr ? 'err' : '') + '" style="margin:0 0 14px">' + esc(note) + '</p>' : '') +
       '<div class="field"><label for="em">البريد الإلكتروني الذي تم الاشتراك به</label>' +
       '<input class="input" id="em" type="email" dir="ltr" autocomplete="email" inputmode="email" required placeholder="name@example.com"></div>' +
       '<div class="hp" aria-hidden="true"><input tabindex="-1" autocomplete="off" id="hp"></div>' +
-      '<button class="btn btn-primary" type="submit">إرسال رابط الجلسات</button><p class="msg" id="req-msg" hidden></p></form>';
-    document.getElementById('req').addEventListener('submit', function (e) {
+      '<button class="btn btn-primary" type="submit">عرض الجلسات</button><p class="msg err" id="en-msg" hidden></p></form>';
+    var form = document.getElementById('enter');
+    form.addEventListener('submit', function (e) {
       e.preventDefault();
-      var btn = this.querySelector('button'), msg = document.getElementById('req-msg');
+      var btn = form.querySelector('button'), msg = document.getElementById('en-msg');
       var email = document.getElementById('em').value.trim();
-      if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) { msg.className = 'msg err'; msg.textContent = 'يُرجى كتابة بريد إلكتروني صحيح.'; msg.hidden = false; return; }
-      btn.disabled = true;
-      post({ action: 'sprint_request_link', email: email, website: document.getElementById('hp').value }).then(function (r) {
-        if (r && r.ok) {
-          document.getElementById('req').innerHTML = '<h2 class="disp" style="font-size:1.4rem;margin:0 0 8px;color:var(--ink)">تحقّق من بريدك</h2>' +
-            '<p class="lead" style="margin:0 0 10px">إن كان هذا البريد مسجّلًا في باقة AI Build Sprint، فسيصل إليه رابط صفحة الجلسات خلال دقائق.</p>' +
-            '<p class="s-note">لم يصل؟ يُرجى التحقق من مجلد الرسائل غير المرغوب فيها، أو استخدام البريد الذي تم الدفع به، أو مراسلتنا على support@malearnsa.com.</p>';
-        } else { btn.disabled = false; msg.className = 'msg err'; msg.textContent = r && r.error === 'invalid_email' ? 'يُرجى كتابة بريد إلكتروني صحيح.' : errText(''); msg.hidden = false; }
-      }).catch(function () { btn.disabled = false; msg.className = 'msg err'; msg.textContent = errText(''); msg.hidden = false; });
+      msg.hidden = true;
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) { msg.textContent = 'يُرجى كتابة بريد إلكتروني صحيح.'; msg.hidden = false; return; }
+      btn.disabled = true; btn.textContent = 'لحظة…';
+      post({ action: 'sprint_enter', email: email, website: document.getElementById('hp').value }).then(function (r) {
+        if (r && r.ok) { C = r.cid; S = r.sig; remember(); if (r.sessions) { state.data = r; render(); window.scrollTo(0, 0); } else load(); return; }
+        btn.disabled = false; btn.textContent = 'عرض الجلسات';
+        msg.textContent = r && r.error === 'not_found'
+          ? 'لم نجد اشتراكًا في باقة AI Build Sprint بهذا البريد. يُرجى استخدام البريد الذي تم الدفع به، أو مراسلتنا على support@malearnsa.com'
+          : (r && r.error === 'invalid_email' ? 'يُرجى كتابة بريد إلكتروني صحيح.' : (r && r.error === 'inactive' ? 'الحجز متوقف حاليًا. يُرجى مراسلتنا على support@malearnsa.com' : errText(r && r.error)));
+        msg.hidden = false;
+      }).catch(function () { btn.disabled = false; btn.textContent = 'عرض الجلسات'; msg.textContent = errText(''); msg.hidden = false; });
     });
   }
 
-  // 2) First visit: name, how we address the client, optional second email for the invites.
-  function showProfile() {
-    var d = state.data;
-    app.innerHTML = HERO + '<p class="lead">أهلًا بك. خطوة واحدة قبل الحجز، ولمرة واحدة فقط.</p></section>' +
-      '<form class="card form-card" id="prof" novalidate>' +
-      '<div class="field"><label for="nm">الاسم الذي نناديك به</label><input class="input" id="nm" maxlength="60" required value="' + esc(d.client.name) + '"></div>' +
-      '<div class="field"><label>صيغة المخاطبة في رسائلنا</label><div class="choices">' +
-      '<label class="choice"><input type="radio" name="gd" value="f"> مؤنث (أنتِ)</label>' +
-      '<label class="choice"><input type="radio" name="gd" value="m"> مذكر (أنتَ)</label></div></div>' +
-      '<div class="field"><label for="ex">بريد إضافي تصله دعوات الجلسات (اختياري)</label>' +
-      '<input class="input" id="ex" type="email" dir="ltr" autocomplete="email" placeholder="name@example.com"></div>' +
-      '<button class="btn btn-primary" type="submit">حفظ والمتابعة</button><p class="msg err" id="prof-msg" hidden></p></form>';
-    document.getElementById('prof').addEventListener('submit', function (e) {
-      e.preventDefault();
-      var btn = this.querySelector('button'), msg = document.getElementById('prof-msg');
-      var gd = (this.querySelector('input[name=gd]:checked') || {}).value;
-      var nm = document.getElementById('nm').value.trim(), ex = document.getElementById('ex').value.trim();
-      if (!nm || !gd) { msg.textContent = 'يُرجى كتابة الاسم واختيار صيغة المخاطبة.'; msg.hidden = false; return; }
-      btn.disabled = true;
-      post({ action: 'sprint_profile', cid: C, sig: S, name: nm, gender: gd, extra_email: ex }).then(function (r) {
-        if (r && r.ok) return load();
-        btn.disabled = false;
-        msg.textContent = r && r.error === 'invalid_email' ? 'البريد الإضافي غير صحيح.' : (r && r.error === 'too_many_emails' ? 'وصل عدد البرائد المسجّلة إلى الحد.' : errText(''));
-        msg.hidden = false;
-      }).catch(function () { btn.disabled = false; msg.textContent = errText(''); msg.hidden = false; });
-    });
+  function load(flash) {
+    if (!C || !S) return showEnter();
+    get({ action: 'sprint_portal', cid: C, sig: S }).then(function (d) {
+      if (d && (d.error === 'invalid_link' || d.error === 'inactive')) { forget(); cleanUrl(); return showEnter(d.error === 'inactive' ? 'الحجز متوقف حاليًا. يُرجى مراسلتنا على support@malearnsa.com' : 'يُرجى إدخال البريد الإلكتروني من جديد.', d.error === 'inactive'); }
+      if (!d || !d.ok) return loadFailed();
+      state.data = d; remember(); cleanUrl();
+      render(flash);
+    }).catch(loadFailed);
   }
   function loadFailed() {
     app.innerHTML = '<div class="state"><h2>تعذّر التحميل</h2><p>' + errText('') + '</p><p style="margin-top:14px"><button class="btn btn-ghost btn-sm" onclick="location.reload()">إعادة المحاولة</button></p></div>';
-  }
-  function inactive() {
-    app.innerHTML = '<div class="state"><h2>الحجز متوقف حاليًا</h2><p>راسلنا على support@malearnsa.com وسنرد عليك.</p></div>';
   }
 
   function sessionCard(s, isFirstOpen) {
@@ -223,9 +198,8 @@
     var d = state.data, sprint = [], support = [], firstOpen = true;
     var html = '<section class="hero"><h1 class="disp">جلسات <span class="hl">البناء</span></h1>' +
       (d.client.business ? '<p class="biz">' + esc(d.client.business) + '</p>' : '') +
-      '<p class="lead">' + g('أهلًا ', 'أهلًا ') + esc(d.client.name) + '. ' +
-      g('احجزي كل جلسة في الوقت الذي يناسبكِ، الآن أو لاحقًا، ولا يلزم حجزها كلها مرة واحدة. ويصلكِ مع كل حجز تأكيد ودعوة تقويم، وتذكير قبل الموعد بيوم.',
-        'احجز كل جلسة في الوقت الذي يناسبك، الآن أو لاحقًا، ولا يلزم حجزها كلها مرة واحدة. ويصلك مع كل حجز تأكيد ودعوة تقويم، وتذكير قبل الموعد بيوم.') + '</p></section>' +
+      '<p class="lead">أهلًا ' + esc(d.client.name) + '. يمكن حجز كل جلسة في الوقت المناسب، الآن أو لاحقًا، ولا يلزم حجزها كلها مرة واحدة. ومع كل حجز يصل تأكيد ودعوة تقويم، ثم تذكير قبل الموعد بيوم.</p>' +
+      '<p class="s-note" style="margin-top:8px"><a href="#" data-act="switch" style="color:var(--faint)">ليس بريدك؟ إدخال بريد آخر</a></p></section>' +
       '<div class="rules"><span class="chip">ساعة لكل جلسة</span><span class="chip">جلسة في الأسبوع على الأكثر</span><span class="chip">بالترتيب</span><span class="chip">Google Meet</span><span class="chip">بتوقيت السعودية</span></div>';
     if (flash) html += '<p class="msg ok" style="text-align:center">' + flash + '</p>';
     d.sessions.forEach(function (s) {
@@ -249,7 +223,7 @@
     get(p).then(function (r) {
       if (!r || !r.ok) { box.innerHTML = '<p class="msg err">' + errText(r && r.error) + '</p>' + cancelBtn(); return; }
       state.days = r.days || [];
-      if (!state.days.length) { box.innerHTML = '<p class="pk-h">لا توجد مواعيد متاحة في الأسابيع القادمة.</p><p class="s-note">' + g('راسلينا', 'راسلنا') + ' على support@malearnsa.com ونرتّب موعدًا.</p>' + cancelBtn(); return; }
+      if (!state.days.length) { box.innerHTML = '<p class="pk-h">لا توجد مواعيد متاحة في الأسابيع القادمة.</p><p class="s-note">يُرجى مراسلتنا على support@malearnsa.com لنرتّب موعدًا.</p>' + cancelBtn(); return; }
       if (!state.day || !state.days.some(function (x) { return x.date === state.day; })) state.day = state.days[0].date;
       drawPicker();
     }).catch(function () { box.innerHTML = '<p class="msg err">' + errText('') + '</p>' + cancelBtn(); });
@@ -259,9 +233,9 @@
   function drawPicker() {
     var box = document.getElementById('picker');
     var day = state.days.filter(function (x) { return x.date === state.day; })[0];
-    var h = '<p class="pk-h">' + (state.mode === 'resched' ? 'الموعد الجديد: ' : '') + g('اختاري اليوم', 'اختر اليوم') + '</p><div class="days" role="group">';
+    var h = '<p class="pk-h">' + (state.mode === 'resched' ? 'الموعد الجديد: ' : '') + 'اختيار اليوم</p><div class="days" role="group">';
     state.days.forEach(function (x) { h += '<button class="day" data-act="day" data-d="' + x.date + '" aria-pressed="' + (x.date === state.day) + '">' + esc(x.label) + '</button>'; });
-    h += '</div><p class="pk-h" style="margin-top:16px">' + g('ثم الوقت', 'ثم الوقت') + ' <span style="color:var(--faint);font-weight:600">(بتوقيت السعودية)</span></p><div class="times" role="group">';
+    h += '</div><p class="pk-h" style="margin-top:16px">ثم الوقت <span style="color:var(--faint);font-weight:600">(بتوقيت السعودية)</span></p><div class="times" role="group">';
     day.times.forEach(function (t) { h += '<button class="time" data-act="time" data-slot="' + t.slot + '" data-l="' + esc(day.label + '، الساعة ' + t.label) + '" aria-pressed="' + (t.slot === state.slot) + '">' + esc(t.label) + '</button>'; });
     h += '</div>';
     if (state.slot && state.slot.slice(0, 10) === state.day) {
@@ -280,8 +254,7 @@
     else { var parts = state.openKey.split('-'); body.kind = parts[0]; body.n = parts[1]; }
     post(body).then(function (r) {
       if (r && r.ok) {
-        var flash = (state.mode === 'resched' ? 'تم تغيير الموعد إلى ' : 'تم الحجز: ') + esc(r.date_ar) + '، الساعة ' + esc(r.time_ar) + '. ' +
-          g('ووصلكِ التأكيد على بريدكِ مع دعوة التقويم.', 'ووصلك التأكيد على بريدك مع دعوة التقويم.');
+        var flash = (state.mode === 'resched' ? 'تم تغيير الموعد إلى ' : 'تم الحجز: ') + esc(r.date_ar) + '، الساعة ' + esc(r.time_ar) + '. ووصل التأكيد إلى البريد مع دعوة التقويم.';
         reset(); load(flash); window.scrollTo({ top: 0, behavior: 'smooth' });
       } else {
         btn.disabled = false;
@@ -293,6 +266,8 @@
   function reset() { state.openKey = null; state.mode = null; state.id = null; state.days = []; state.day = null; state.slot = null; state.slotLabel = ''; }
 
   app.addEventListener('click', function (e) {
+    var a = e.target.closest('[data-act="switch"]');
+    if (a) { e.preventDefault(); forget(); reset(); state.data = null; showEnter(); return; }
     var b = e.target.closest('button[data-act]');
     if (!b) return;
     var act = b.getAttribute('data-act');
@@ -305,6 +280,7 @@
     else if (act === 'confirm') confirm(b);
   });
 
+  if (C && S) app.innerHTML = '<div class="state"><p>نجهّز جلساتك…</p></div>';
   load();
 })();
 </script>
