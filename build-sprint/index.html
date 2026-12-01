@@ -125,11 +125,13 @@
   function load(flash) {
     if (!C || !S) return showRequest();
     get({ action: 'sprint_portal', cid: C, sig: S }).then(function (d) {
-      if (!d || !d.ok) return d && d.error === 'inactive' ? inactive() : showRequest('هذا الرابط غير صالح. يمكن طلب رابط جديد من هنا.');
+      if (d && d.error === 'inactive') return inactive();
+      if (d && d.error === 'invalid_link') return showRequest('هذا الرابط غير صالح. يمكن طلب رابط جديد من هنا.');
+      if (!d || !d.ok) return loadFailed();
       state.data = d;
       if (d.client.needs_profile) return showProfile();
       render(flash);
-    }).catch(function () { app.innerHTML = '<div class="state"><h2>تعذّر التحميل</h2><p>' + errText('') + '</p></div>'; });
+    }).catch(loadFailed);
   }
   var HERO = '<section class="hero"><h1 class="disp">جلسات <span class="hl">البناء</span></h1>';
 
@@ -183,6 +185,9 @@
         msg.hidden = false;
       }).catch(function () { btn.disabled = false; msg.textContent = errText(''); msg.hidden = false; });
     });
+  }
+  function loadFailed() {
+    app.innerHTML = '<div class="state"><h2>تعذّر التحميل</h2><p>' + errText('') + '</p><p style="margin-top:14px"><button class="btn btn-ghost btn-sm" onclick="location.reload()">إعادة المحاولة</button></p></div>';
   }
   function inactive() {
     app.innerHTML = '<div class="state"><h2>الحجز متوقف حاليًا</h2><p>راسلنا على support@malearnsa.com وسنرد عليك.</p></div>';
