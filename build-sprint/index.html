@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow, noarchive">
+  <meta name="referrer" content="no-referrer">
+  <title>حجز الجلسات · AI Build Sprint | MA Learn</title>
+  <!-- Private client page: no tracking. No client data in this file; everything loads with the signed link. -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://malearnsa.com/brand/ma-v4.css">
+  <style>
+    .page { padding-block: clamp(32px, 6vw, 64px) 80px; }
+    .wrap.narrow { width: min(760px, 92%); }
+    .top { display: flex; align-items: center; justify-content: space-between; margin-bottom: clamp(28px, 5vw, 44px); }
+    .top img { height: 26px; width: auto; display: block; }
+    .hero { text-align: center; margin-bottom: 30px; }
+    .hero h1 { font-size: clamp(2rem, 6vw, 2.9rem); margin: 0 0 6px; }
+    .hero .biz { color: var(--faint); font-weight: 700; margin: 0 0 14px; }
+    .hero .lead { max-width: 600px; margin-inline: auto; }
+    .rules { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin: 18px 0 34px; }
+    .rules .chip { padding: 7px 16px; font-size: .8rem; }
+    .group-h { font-family: var(--disp); font-weight: 700; color: var(--ink); font-size: 1.15rem; margin: 34px 0 12px; }
+    .list { display: flex; flex-direction: column; gap: 12px; }
+    .s { background: var(--card); border: 1.5px solid var(--line); border-radius: var(--r-lg); padding: 20px 20px 18px; }
+    .s.is-open { border-color: var(--accent-line); }
+    .s.is-locked { opacity: .62; }
+    .s-head { display: grid; grid-template-columns: 52px 1fr auto; gap: 14px; align-items: start; }
+    .num { width: 52px; height: 52px; border-radius: var(--r-md); background: var(--bg); border: 1.5px solid var(--line-strong);
+           display: grid; place-items: center; font-family: var(--disp); font-weight: 700; font-size: 1.45rem; color: var(--accent-hot); }
+    .s.is-locked .num { color: var(--faint); }
+    .s-label { color: var(--faint); font-size: var(--fs-label); font-weight: 800; margin: 0; }
+    .s-title { color: var(--ink); font-weight: 800; font-size: 1.05rem; margin: 0 0 2px; }
+    .s-desc { color: var(--muted); font-size: var(--fs-sm); margin: 0; }
+    .s-when { margin: 14px 0 0; padding: 12px 14px; border-radius: var(--r-md); background: var(--wash); color: var(--ink); font-weight: 700; font-size: .95rem; }
+    .s-when small { display: block; color: var(--faint); font-weight: 600; font-size: .8rem; }
+    .s-note { margin: 12px 0 0; color: var(--faint); font-size: var(--fs-sm); }
+    .s-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+    .tag { white-space: nowrap; }
+    /* picker */
+    .picker { margin-top: 16px; border-top: 1.5px solid var(--line); padding-top: 16px; }
+    .pk-h { color: var(--ink); font-weight: 800; font-size: .92rem; margin: 0 0 10px; }
+    .days { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 6px; scrollbar-width: thin; }
+    .day, .time { flex: 0 0 auto; font-family: var(--body); cursor: pointer; border: 1.5px solid var(--line-strong); background: var(--wash);
+                  color: var(--muted); border-radius: var(--r-pill); padding: 9px 16px; font-size: .86rem; font-weight: 700; }
+    .day[aria-pressed="true"], .time[aria-pressed="true"] { border-color: var(--accent); color: var(--ink); background: var(--accent-soft); }
+    .times { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 8px; margin-top: 14px; }
+    .confirm { margin-top: 16px; padding: 14px; border-radius: var(--r-md); background: var(--wash); display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; }
+    .confirm p { margin: 0; color: var(--ink); font-weight: 700; font-size: .92rem; }
+    .msg { margin-top: 12px; font-size: var(--fs-sm); font-weight: 700; }
+    .msg.err { color: var(--danger); } .msg.ok { color: var(--ok); }
+    .state { text-align: center; padding: 60px 0; color: var(--muted); }
+    .state h2 { font-family: var(--disp); color: var(--ink); font-size: 1.6rem; margin: 0 0 8px; }
+    .foot-line { margin-top: 44px; text-align: center; color: var(--faint); font-size: .8rem; }
+    .foot-line a { color: var(--accent-hot); text-decoration: none; }
+    button[disabled] { opacity: .55; cursor: wait; }
+    @media (max-width: 480px) {
+      .s-head { grid-template-columns: 44px 1fr; }
+      .s-head .tag { grid-column: 2; justify-self: start; }
+      .num { width: 44px; height: 44px; font-size: 1.2rem; }
+      .confirm .btn { width: 100%; }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <div class="wrap narrow">
+      <div class="top">
+        <img src="https://malearnsa.com/MA%20Learn%20white-08.png" alt="MA Learn">
+        <span class="eyebrow" style="margin:0">AI Build Sprint</span>
+      </div>
+      <div id="app"><div class="state"><p>لحظة…</p></div></div>
+      <p class="foot-line">ماجد عنقاوي · <a href="mailto:support@malearnsa.com">support@malearnsa.com</a></p>
+    </div>
+  </main>
+
+<script>
+(function () {
+  'use strict';
+  var EXEC = 'https://script.google.com/macros/s/AKfycby7Y7cxCi95y7rlDNSmEg-xxv_tEMzOpRn63S2Y1ks7yszKF67cPo4a03Nzm_oFfdVSWA/exec';
+  var qs = new URLSearchParams(location.search);
+  var C = qs.get('c') || '', S = qs.get('s') || '';
+  var app = document.getElementById('app');
+  var state = { data: null, openKey: null, mode: null, id: null, days: [], day: null, slot: null, slotLabel: '' };
+
+  function get(params) {
+    var q = Object.keys(params).map(function (k) { return encodeURIComponent(k) + '=' + encodeURIComponent(params[k]); }).join('&');
+    return fetch(EXEC + '?' + q + '&_=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.json(); });
+  }
+  // text/plain body → no CORS preflight; Apps Script parses the JSON body.
+  function post(body) { return fetch(EXEC, { method: 'POST', body: JSON.stringify(body) }).then(function (r) { return r.json(); }); }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function ar(n) { return String(n).replace(/[0-9]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'.charAt(+d); }); }
+  function g(f, m) { return state.data && state.data.client.gender === 'm' ? m : f; }
+  function key(s) { return s.kind + '-' + s.n; }
+
+  function errText(code) {
+    var map = {
+      slot_taken: g('هذا الموعد لم يعد متاحًا، اختاري موعدًا آخر.', 'هذا الموعد لم يعد متاحًا، اختر موعدًا آخر.'),
+      slot_unavailable: g('هذا الموعد غير متاح، اختاري موعدًا آخر.', 'هذا الموعد غير متاح، اختر موعدًا آخر.'),
+      outside_window: g('هذا الموعد خارج المدة المسموحة لهذه الجلسة، اختاري موعدًا آخر.', 'هذا الموعد خارج المدة المسموحة لهذه الجلسة، اختر موعدًا آخر.'),
+      already_booked: 'هذه الجلسة محجوزة بالفعل.',
+      previous_first: 'تُحجز هذه الجلسة بعد حجز الجلسة التي قبلها.',
+      too_late: 'لا يمكن تغيير الموعد قبله بأقل من أربع وعشرين ساعة.',
+      limit_reached: 'استُخدم تغيير الموعد المتاح لهذه الجلسة.',
+      busy_retry: g('الخدمة مشغولة لحظيًا، حاولي مرة أخرى.', 'الخدمة مشغولة لحظيًا، حاول مرة أخرى.')
+    };
+    return map[code] || g('حدث خطأ، حاولي مرة أخرى أو راسلينا على support@malearnsa.com', 'حدث خطأ، حاول مرة أخرى أو راسلنا على support@malearnsa.com');
+  }
+  function lockedText(reason) {
+    if (reason === 'awaiting_answers') return g('يُفتح حجزها بعد وصول ما طلبناه منكِ، وتكون بعده بأسبوع على الأقل، لنستعد للبناء.',
+                                                 'يُفتح حجزها بعد وصول ما طلبناه منك، وتكون بعده بأسبوع على الأقل، لنستعد للبناء.');
+    if (reason === 'no_room') return g('لا يوجد متسع قبل الجلسة التالية. غيّري موعد الجلسة التالية، أو راسلينا.', 'لا يوجد متسع قبل الجلسة التالية. غيّر موعد الجلسة التالية، أو راسلنا.');
+    return 'تُحجز بعد حجز الجلسة التي قبلها.';
+  }
+
+  function load(flash) {
+    if (!C || !S) return invalid();
+    get({ action: 'sprint_portal', c: C, s: S }).then(function (d) {
+      if (!d || !d.ok) return d && d.error === 'inactive' ? inactive() : invalid();
+      state.data = d;
+      render(flash);
+    }).catch(function () { app.innerHTML = '<div class="state"><h2>تعذّر التحميل</h2><p>' + errText('') + '</p></div>'; });
+  }
+  function invalid() {
+    app.innerHTML = '<div class="state"><h2>الرابط غير صالح</h2><p>تُفتح هذه الصفحة من الرابط الخاص الذي وصل في رسالتنا، كما هو دون تعديل.</p></div>';
+  }
+  function inactive() {
+    app.innerHTML = '<div class="state"><h2>الحجز متوقف حاليًا</h2><p>راسلنا على support@malearnsa.com وسنرد عليك.</p></div>';
+  }
+
+  function sessionCard(s, isFirstOpen) {
+    var k = key(s), open = state.openKey === k;
+    var tag = { booked: '<span class="tag tag-ok">محجوزة</span>', done: '<span class="tag tag-neutral">تمّت</span>',
+                open: '<span class="tag">متاحة للحجز</span>', locked: '<span class="tag tag-neutral">لم يُفتح بعد</span>' }[s.status];
+    var h = '<article class="s is-' + s.status + '" id="s-' + k + '">' +
+      '<div class="s-head"><div class="num">' + ar(s.n) + '</div><div><p class="s-label">' + esc(s.label) + '</p>' +
+      '<p class="s-title">' + esc(s.title) + '</p><p class="s-desc">' + esc(s.desc) + '</p></div>' + tag + '</div>';
+    if (s.status === 'booked' || s.status === 'done') {
+      h += '<p class="s-when">' + esc(s.date_ar) + '، الساعة ' + esc(s.time_ar) + '<small>بتوقيت السعودية · ساعة عبر Google Meet</small></p>';
+      if (s.status === 'booked') {
+        h += '<div class="s-actions">';
+        if (s.meet) h += '<a class="btn btn-ghost btn-sm" href="' + esc(s.meet) + '" target="_blank" rel="noopener">رابط الاجتماع</a>';
+        if (s.can_reschedule && !open) h += '<button class="btn btn-ghost btn-sm" data-act="resched" data-k="' + k + '" data-id="' + esc(s.id) + '">تغيير الموعد</button>';
+        h += '</div>';
+        if (!s.can_reschedule && s.resched_reason === 'limit_reached') h += '<p class="s-note">استُخدم تغيير الموعد المتاح لهذه الجلسة.</p>';
+      }
+    } else if (s.status === 'open') {
+      h += '<p class="s-note">أقرب يوم متاح لها: ' + esc(s.earliest_ar) + '</p>';
+      if (!open) h += '<div class="s-actions"><button class="btn ' + (isFirstOpen ? 'btn-primary' : 'btn-ghost') + ' btn-sm" data-act="pick" data-k="' + k + '">اختيار موعد</button></div>';
+    } else {
+      h += '<p class="s-note">' + lockedText(s.reason) + '</p>';
+    }
+    if (open) h += '<div class="picker" id="picker"></div>';
+    return h + '</article>';
+  }
+
+  function render(flash) {
+    var d = state.data, sprint = [], support = [], firstOpen = true;
+    var html = '<section class="hero"><h1 class="disp">جلسات <span class="hl">البناء</span></h1>' +
+      (d.client.business ? '<p class="biz">' + esc(d.client.business) + '</p>' : '') +
+      '<p class="lead">' + g('أهلًا ', 'أهلًا ') + esc(d.client.name) + '. ' +
+      g('احجزي كل جلسة في الوقت الذي يناسبكِ، الآن أو لاحقًا، ولا يلزم حجزها كلها مرة واحدة. ويصلكِ مع كل حجز تأكيد ودعوة تقويم، وتذكير قبل الموعد بيوم.',
+        'احجز كل جلسة في الوقت الذي يناسبك، الآن أو لاحقًا، ولا يلزم حجزها كلها مرة واحدة. ويصلك مع كل حجز تأكيد ودعوة تقويم، وتذكير قبل الموعد بيوم.') + '</p></section>' +
+      '<div class="rules"><span class="chip">ساعة لكل جلسة</span><span class="chip">جلسة في الأسبوع على الأكثر</span><span class="chip">بالترتيب</span><span class="chip">Google Meet</span><span class="chip">بتوقيت السعودية</span></div>';
+    if (flash) html += '<p class="msg ok" style="text-align:center">' + flash + '</p>';
+    d.sessions.forEach(function (s) {
+      var c = sessionCard(s, s.status === 'open' && firstOpen);
+      if (s.status === 'open') firstOpen = false;
+      (s.kind === 'support' ? support : sprint).push(c);
+    });
+    html += '<h2 class="group-h">جلسات الباقة</h2><div class="list">' + sprint.join('') + '</div>';
+    if (support.length) html += '<h2 class="group-h">بعد الباقة: ' + (support.length === 2 ? 'جلستا دعم' : 'جلسات الدعم') + '</h2><div class="list">' + support.join('') + '</div>';
+    app.innerHTML = html;
+    if (state.openKey) loadSlots();
+  }
+
+  function loadSlots() {
+    var box = document.getElementById('picker');
+    if (!box) return;
+    box.innerHTML = '<p class="pk-h">نبحث عن المواعيد المتاحة…</p>';
+    var p = { action: 'sprint_slots', c: C, s: S };
+    if (state.mode === 'resched') p.id = state.id;
+    else { var parts = state.openKey.split('-'); p.kind = parts[0]; p.n = parts[1]; }
+    get(p).then(function (r) {
+      if (!r || !r.ok) { box.innerHTML = '<p class="msg err">' + errText(r && r.error) + '</p>' + cancelBtn(); return; }
+      state.days = r.days || [];
+      if (!state.days.length) { box.innerHTML = '<p class="pk-h">لا توجد مواعيد متاحة في الأسابيع القادمة.</p><p class="s-note">' + g('راسلينا', 'راسلنا') + ' على support@malearnsa.com ونرتّب موعدًا.</p>' + cancelBtn(); return; }
+      if (!state.day || !state.days.some(function (x) { return x.date === state.day; })) state.day = state.days[0].date;
+      drawPicker();
+    }).catch(function () { box.innerHTML = '<p class="msg err">' + errText('') + '</p>' + cancelBtn(); });
+  }
+  function cancelBtn() { return '<div class="s-actions"><button class="btn btn-ghost btn-sm" data-act="close">إغلاق</button></div>'; }
+
+  function drawPicker() {
+    var box = document.getElementById('picker');
+    var day = state.days.filter(function (x) { return x.date === state.day; })[0];
+    var h = '<p class="pk-h">' + (state.mode === 'resched' ? 'الموعد الجديد: ' : '') + g('اختاري اليوم', 'اختر اليوم') + '</p><div class="days" role="group">';
+    state.days.forEach(function (x) { h += '<button class="day" data-act="day" data-d="' + x.date + '" aria-pressed="' + (x.date === state.day) + '">' + esc(x.label) + '</button>'; });
+    h += '</div><p class="pk-h" style="margin-top:16px">' + g('ثم الوقت', 'ثم الوقت') + ' <span style="color:var(--faint);font-weight:600">(بتوقيت السعودية)</span></p><div class="times" role="group">';
+    day.times.forEach(function (t) { h += '<button class="time" data-act="time" data-slot="' + t.slot + '" data-l="' + esc(day.label + '، الساعة ' + t.label) + '" aria-pressed="' + (t.slot === state.slot) + '">' + esc(t.label) + '</button>'; });
+    h += '</div>';
+    if (state.slot && state.slot.slice(0, 10) === state.day) {
+      h += '<div class="confirm"><p>' + esc(state.slotLabel) + '</p><span style="display:flex;gap:8px;flex-wrap:wrap">' +
+        '<button class="btn btn-primary btn-sm" data-act="confirm">' + (state.mode === 'resched' ? 'تأكيد الموعد الجديد' : 'تأكيد الحجز') + '</button>' +
+        '<button class="btn btn-ghost btn-sm" data-act="close">إلغاء</button></span></div>';
+    } else h += cancelBtn();
+    h += '<p class="msg err" id="pk-msg" hidden></p>';
+    box.innerHTML = h;
+  }
+
+  function confirm(btn) {
+    btn.disabled = true;
+    var body = { action: state.mode === 'resched' ? 'sprint_reschedule' : 'sprint_book', c: C, s: S, slot: state.slot };
+    if (state.mode === 'resched') body.id = state.id;
+    else { var parts = state.openKey.split('-'); body.kind = parts[0]; body.n = parts[1]; }
+    post(body).then(function (r) {
+      if (r && r.ok) {
+        var flash = (state.mode === 'resched' ? 'تم تغيير الموعد إلى ' : 'تم الحجز: ') + esc(r.date_ar) + '، الساعة ' + esc(r.time_ar) + '. ' +
+          g('ووصلكِ التأكيد على بريدكِ مع دعوة التقويم.', 'ووصلك التأكيد على بريدك مع دعوة التقويم.');
+        reset(); load(flash); window.scrollTo({ top: 0, behavior: 'smooth' });
+      } else {
+        btn.disabled = false;
+        var m = document.getElementById('pk-msg'); m.textContent = errText(r && r.error); m.hidden = false;
+        if (r && (r.error === 'slot_taken' || r.error === 'slot_unavailable')) { state.slot = null; loadSlots(); }
+      }
+    }).catch(function () { btn.disabled = false; var m = document.getElementById('pk-msg'); m.textContent = errText(''); m.hidden = false; });
+  }
+  function reset() { state.openKey = null; state.mode = null; state.id = null; state.days = []; state.day = null; state.slot = null; state.slotLabel = ''; }
+
+  app.addEventListener('click', function (e) {
+    var b = e.target.closest('button[data-act]');
+    if (!b) return;
+    var act = b.getAttribute('data-act');
+    if (act === 'pick' || act === 'resched') {
+      reset(); state.openKey = b.getAttribute('data-k'); state.mode = act; state.id = b.getAttribute('data-id');
+      render(); var el = document.getElementById('s-' + state.openKey); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    } else if (act === 'close') { reset(); render(); }
+    else if (act === 'day') { state.day = b.getAttribute('data-d'); drawPicker(); }
+    else if (act === 'time') { state.slot = b.getAttribute('data-slot'); state.slotLabel = b.getAttribute('data-l'); drawPicker(); }
+    else if (act === 'confirm') confirm(b);
+  });
+
+  load();
+})();
+</script>
+</body>
+</html>
