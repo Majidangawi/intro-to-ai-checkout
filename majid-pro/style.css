@@ -26,14 +26,18 @@ bdi,[dir=ltr]{font-family:var(--mas-font)}
 .skip:focus{transform:none}
 
 /* ---------- Frame ---------- */
-.wrap{max-inline-size:calc(1200px + var(--mas-margin)*2);margin-inline:auto;padding-inline:var(--mas-margin)}
+.wrap{max-inline-size:calc(var(--mas-max) + var(--mas-margin)*2);margin-inline:auto;padding-inline:var(--mas-margin)}
 .narrow>*{max-inline-size:520px}
+/* Where the white field runs to the screen's edge, the text keeps the same margin on the other side at any width. */
+body:has(.hero-field) .wrap{max-inline-size:none}
 main{min-block-size:68vh}
 .top{display:flex;align-items:center;justify-content:space-between;gap:var(--mas-s3);min-block-size:80px}
 .brand{display:flex;align-items:center;gap:14px;min-block-size:44px;text-decoration:none;font-size:1rem;font-weight:var(--mas-w-bold)}
 .brand img{flex:none}
 .top nav a,.legal a{display:inline-flex;align-items:center;min-block-size:44px;white-space:nowrap}
 .top nav{font-size:1rem}
+/* Safari breaks a line that meets the tails of Arabic letters: set it lower and keep it whole. */
+:is(.top nav,.legal) a{text-decoration-skip-ink:none;text-underline-offset:.6em}
 .footer{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--mas-s2) var(--mas-s5);margin-block-start:var(--mas-s8);padding-block:var(--mas-s4);font-size:var(--mas-fs-small);color:var(--mas-ink-2);position:relative}
 .footer::before{content:"";position:absolute;inset-block-start:0;inset-inline:var(--mas-margin);border-block-start:1px solid var(--mas-line)}
 .footer p{margin:0}
@@ -82,7 +86,7 @@ input,textarea,select{inline-size:100%;min-inline-size:0;min-block-size:52px;pad
 /* ---------- First page ---------- */
 .hero{--h:min(640px,78vh);position:relative;display:grid;align-content:center;min-block-size:var(--h)}
 .hero-text{position:relative;z-index:1}
-.hero h1{font-size:clamp(3rem,7vw,6.5rem);line-height:1;text-align:right;margin-block-end:var(--mas-s4)}
+.hero h1{font-size:clamp(3rem,6.6vw,6.25rem);line-height:1.22;margin-block-end:var(--mas-s4)}
 .hero h1 span{display:block}
 .lead{font-size:clamp(1.1875rem,1.5vw,1.375rem);line-height:1.8;max-inline-size:30em}
 .hero .actions{margin-block-start:var(--mas-s5)}
@@ -92,7 +96,7 @@ input,textarea,select{inline-size:100%;min-inline-size:0;min-block-size:52px;pad
 .side-field{display:none}
 .narrow>.side-field{max-inline-size:none}
 .home-install{padding-block-start:var(--mas-s8)}
-.requirements{margin-block-start:var(--mas-s4);margin-inline:calc(50% - 50vw);padding:var(--mas-s7) max(var(--mas-margin),calc(50vw - 600px));background:var(--mas-white);color:var(--mas-black)}
+.requirements{margin-block-start:var(--mas-s4);margin-inline:calc(50% - 50vw);padding:var(--mas-s7) var(--mas-margin);background:var(--mas-white);color:var(--mas-black)}
 .requirements ul{list-style:none;margin:var(--mas-s4) 0 0;padding:0;display:grid}
 .requirements li{border-block-start:1px solid var(--mas-black);padding-block:var(--mas-s3);font-size:1.25rem;font-weight:var(--mas-w-bold)}
 .requirements p{margin:0;border-block-start:1px solid var(--mas-black);padding-block-start:var(--mas-s4)}
