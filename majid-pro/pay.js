@@ -12,7 +12,7 @@ async function open() {
   if (!o.ok) { if (o.status >= 500 || o.status === 429) throw new Error(o.code); show('انتهت صلاحية صفحة الدفع','لم يُخصم منك شيء من هذه الصفحة. ارجع إلى حسابك وابدأ الدفع من جديد.'); return; }
   await Promise.all([load('link',{rel:'stylesheet',href:FORM + '.css',integrity:'sha384-MzArv1EcEURMhgartt1Rxqx0J/YIVRkTSWSiYPAjcsPvCBawwsNU3KwGTpRU3FAu'}), load('script',{src:FORM + '.umd.js',integrity:'sha384-am4jLw3CDkrQn7mdoF9DwD9CfXqOUKIadNAFqgx9SwAYZcEzJVtGmDxijnp1uqYP'})]);
   const points = counted(o.points,'نقطة','نقاط','نقطة'), networks = ['mada','visa','mastercard'];
-  show(o.days ? 'اشتراك Majid Pro الشهري' : 'رصيد إضافي',`المبلغ: ${riyals(o.amount)}. بالضغط على زر الدفع يتم الشراء ويلزمك دفع المبلغ المعروض.`);
+  show(o.days ? 'اشتراك Majid\u00a0Pro الشهري' : 'رصيد إضافي',`المبلغ: ${riyals(o.amount)}. بالضغط على زر الدفع يتم الشراء ويلزمك دفع المبلغ المعروض.`);
   $('what').textContent = o.days ? `${o.days} يومًا و${points}` : points; $('amount').textContent = riyals(o.amount); $('bill').hidden = $('card-form').hidden = false;
   window.Moyasar.init({element:'#card-form',language:'ar',amount:o.amount,currency:'SAR',description:o.description,publishable_api_key:o.key,callback_url:o.back,metadata:o.metadata,supported_networks:networks,
     methods:window.ApplePaySession ? ['applepay','creditcard'] : ['creditcard'],credit_card:{save_card:o.save},apple_pay:{country:'SA',label:'Majid Pro',validate_merchant_url:'https://api.moyasar.com/v1/applepay/initiate',supported_networks:networks,save_card:o.save},
