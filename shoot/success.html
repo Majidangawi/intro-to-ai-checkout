@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-mas-mode="dark" data-mas-accent="red">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>شكرًا لك | شوت</title>
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#000000">
+  <!-- DO NOT ADD: X-Frame-Options / X-Content-Type-Options / referrer-policy meta tags (they break the Apple Pay iframe). -->
+  <link rel="stylesheet" href="mas.css">
+  <link rel="stylesheet" href="shoot.css">
+  <script src="preview.js"></script>
+</head>
+<body>
+<header class="page top">
+  <p class="name">شوت <span dir="ltr">Shoot</span></p>
+  <img src="mark.svg" alt="MA" class="inv">
+</header>
+<main class="page done">
+  <p id="processing" class="lead" role="status">لحظة، نأكد طلبك...</p>
+
+  <div id="success-view" style="display:none">
+    <svg class="aperture" viewBox="-131 -131 262 262" aria-hidden="true"><polygon points="128.52,19.02 73.84,-75.88 60.83,-53.31 102.52,19.02" transform="rotate(0)" fill="var(--mas-red)"/><polygon points="128.52,19.02 73.84,-75.88 60.83,-53.31 102.52,19.02" transform="rotate(60)" fill="currentColor"/><polygon points="128.52,19.02 73.84,-75.88 60.83,-53.31 102.52,19.02" transform="rotate(120)" fill="currentColor"/><polygon points="128.52,19.02 73.84,-75.88 60.83,-53.31 102.52,19.02" transform="rotate(180)" fill="currentColor"/><polygon points="128.52,19.02 73.84,-75.88 60.83,-53.31 102.52,19.02" transform="rotate(240)" fill="currentColor"/><polygon points="128.52,19.02 73.84,-75.88 60.83,-53.31 102.52,19.02" transform="rotate(300)" fill="currentColor"/></svg>
+    <h1>شكرًا لك، مفتاحك في الطريق</h1>
+    <p class="lead">بنرسل لك مفتاح الترخيص ورابط التحميل على <span id="mail" class="mail">بريدك الإلكتروني</span>. إذا ما لقيت الرسالة خلال دقايق، شوف البريد غير المرغوب.</p>
+    <h2 class="block">كيف تبدأ</h2>
+    <ol class="how">
+      <li>حمّل التطبيق من الرسالة وافتحه.</li>
+      <li>انسخ المفتاح كامل، والصقه في خانة «مفتاح الترخيص»، واضغط «تفعيل».</li>
+      <li>اختار برنامج التصوير، واسمح للتطبيق باللي يطلبه، واضغط «ابدأ الاستماع».</li>
+      <li><span>قول <span dir="ltr" class="in">shoot</span>، والكاميرا تصوّر.</span></li>
+    </ol>
+    <p class="small" style="margin-top:24px">ما وصلتك الرسالة؟ راسلنا على <a class="text-link" href="mailto:support@malearnsa.com" dir="ltr">support@malearnsa.com</a></p>
+  </div>
+
+  <div id="failed-view" style="display:none">
+    <h1>الدفع ما اكتمل</h1>
+    <p class="lead">العملية التغت أو ما نجحت. تقدر تجرّب مرة ثانية.</p>
+    <p style="margin-top:28px"><a class="mas-btn mas-btn--accent" href="checkout.html">جرّب مرة ثانية</a></p>
+  </div>
+</main>
+<footer class="page foot small">
+  <p class="maker"><img src="community.svg" width="42" height="26" alt=""><span>من منتجات مجتمع صُنّاع الإلهام</span></p>
+  <p>وثيقة العمل الحر: <bdi>FL-163949047</bdi></p>
+  <nav aria-label="السياسات"><a href="https://malearnsa.com/refund-policy.html">سياسة الاسترجاع</a><a href="https://malearnsa.com/privacy-policy.html">الخصوصية</a><a href="mailto:support@malearnsa.com" dir="ltr">support@malearnsa.com</a></nav>
+</footer>
+
+<script>
+  // Read before the module clears it. Shown as text only.
+  try { const b = JSON.parse(localStorage.getItem('shoot_purchase') || '{}'); if (b.email) { const m = document.getElementById('mail'); m.textContent = b.email; m.dir = 'ltr'; } } catch (_) {}
+</script>
+<script src="https://malearnsa.com/checkout-module/v1/success.js"></script>
+<script>MaSuccess.init(Object.assign({ productId: 'shoot', productNameAr: 'تطبيق شوت' }, window.SHOOT_CONFIG));</script>
+</body>
+</html>

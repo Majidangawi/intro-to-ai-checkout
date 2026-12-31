@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-mas-mode="dark" data-mas-accent="red">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>إتمام الشراء | شوت</title>
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#000000">
+  <!-- DO NOT ADD: X-Frame-Options / X-Content-Type-Options / referrer-policy meta tags (they break the Apple Pay iframe). -->
+  <link rel="stylesheet" href="https://cdn.moyasar.com/mpf/1.14.0/moyasar.css">
+  <script src="https://cdn.moyasar.com/mpf/1.14.0/moyasar.js"></script>
+  <link rel="stylesheet" href="https://malearnsa.com/checkout-module/v1/payments.css">
+  <link rel="stylesheet" href="mas.css">
+  <link rel="stylesheet" href="shoot.css">
+  <script src="preview.js"></script>
+</head>
+<body>
+<header class="page top">
+  <p class="name">شوت <span dir="ltr">Shoot</span></p>
+  <img src="mark.svg" alt="MA" class="inv">
+</header>
+<main class="page cols">
+
+  <section>
+    <div class="hero">
+      <svg class="aperture" viewBox="-131 -131 262 262" aria-hidden="true"><polygon points="128.52,19.02 73.84,-75.88 60.83,-53.31 102.52,19.02" transform="rotate(0)" fill="var(--mas-red)"/><polygon points="128.52,19.02 73.84,-75.88 60.83,-53.31 102.52,19.02" transform="rotate(60)" fill="currentColor"/><polygon points="128.52,19.02 73.84,-75.88 60.83,-53.31 102.52,19.02" transform="rotate(120)" fill="currentColor"/><polygon points="128.52,19.02 73.84,-75.88 60.83,-53.31 102.52,19.02" transform="rotate(180)" fill="currentColor"/><polygon points="128.52,19.02 73.84,-75.88 60.83,-53.31 102.52,19.02" transform="rotate(240)" fill="currentColor"/><polygon points="128.52,19.02 73.84,-75.88 60.83,-53.31 102.52,19.02" transform="rotate(300)" fill="currentColor"/></svg>
+      <h1>قول <span dir="ltr" class="in">shoot</span>، <span style="white-space:nowrap">والكاميرا تصوّر</span></h1>
+    </div>
+    <p class="price"><b>75</b><span>ر.س</span></p>
+    <p class="small">تدفع مرة وحدة، بدون اشتراك.</p>
+
+    <h2 class="block">إيش يسوي شوت؟</h2>
+    <ul class="list">
+      <li>يصوّر بصوتك، ويدك فاضية للإضاءة أو للموديل.</li>
+      <li>يضبط الفوكس لما تقول <span dir="ltr" class="in">focus</span>، في <span dir="ltr" class="in">Capture One</span> بس.</li>
+      <li>يشتغل على جهازك بدون إنترنت، وما نحفظ صوتك ولا نرسله.</li>
+    </ul>
+
+    <h2 class="block">تأكد قبل ما تشتري</h2>
+    <ul class="list">
+      <li>عندك جهاز <span dir="ltr" class="in">Mac</span> بنظام <span dir="ltr" class="in">macOS 13</span> أو أحدث. نسخة <span dir="ltr" class="in">Windows</span> لسه ما نزلت.</li>
+      <li>كاميرتك موصولة بجهازك، وتصوّر على <span dir="ltr" class="in">Capture One</span> أو <span dir="ltr" class="in">Lightroom Classic</span>.</li>
+      <li>كلمات الأوامر بالإنجليزي.</li>
+    </ul>
+  </section>
+
+  <section aria-label="إتمام الشراء">
+    <div id="step-contact">
+      <h2 class="block">بياناتك</h2>
+      <div class="co-field">
+        <label class="co-label" for="name">الاسم الكامل</label>
+        <input id="name" class="co-input" type="text" autocomplete="name" aria-describedby="name-err">
+        <span class="err" id="name-err" role="alert"></span>
+      </div>
+      <div class="co-field">
+        <label class="co-label" for="email">البريد الإلكتروني</label>
+        <input id="email" class="co-input" type="email" dir="ltr" style="text-align:right" inputmode="email" autocomplete="email" aria-describedby="email-err email-help">
+        <span class="err" id="email-err" role="alert"></span>
+        <span class="small" id="email-help">مفتاح الترخيص بيوصلك على هذا البريد، فتأكد إنه صح.</span>
+      </div>
+      <div class="co-field">
+        <label class="co-label" for="phone">رقم الجوال (اختياري)</label>
+        <input id="phone" class="co-input" type="tel" dir="ltr" style="text-align:right" autocomplete="tel">
+      </div>
+      <!-- The shared module fills this. -->
+      <div id="ma-payment-methods" style="margin-top:32px"></div>
+    </div>
+
+    <div id="step-payment" style="display:none">
+      <div class="step-head"><h2 class="block" style="margin-top:0">الدفع بالبطاقة</h2><button id="edit-contact-btn" type="button">عدّل بياناتك</button></div>
+      <div class="you"><span id="sum-name"></span><span id="sum-email" dir="ltr" style="text-align:right"></span></div>
+      <div id="moyasar-form" class="mysr-form"></div>
+    </div>
+  </section>
+</main>
+<footer class="page foot small">
+  <p class="maker"><img src="community.svg" width="42" height="26" alt=""><span>من منتجات مجتمع صُنّاع الإلهام</span></p>
+  <p>وثيقة العمل الحر: <bdi>FL-163949047</bdi></p>
+  <nav aria-label="السياسات"><a href="https://malearnsa.com/refund-policy.html">سياسة الاسترجاع</a><a href="https://malearnsa.com/privacy-policy.html">الخصوصية</a><a href="mailto:support@malearnsa.com" dir="ltr">support@malearnsa.com</a></nav>
+</footer>
+
+<script src="https://malearnsa.com/checkout-module/v1/payments.js"></script>
+<script>
+  // The key goes to this email, so a mistyped address is stopped here, before any payment.
+  const box = id => document.getElementById(id), mailOk = v => /^[^\s@]+@[^\s@]+\.[^\s@.]{2,}$/.test(v.trim());
+  const problems = () => ({ name: box('name').value.trim() ? '' : 'اكتب اسمك', email: mailOk(box('email').value) ? '' : 'البريد مو صحيح، تأكد منه' });
+  function show(only) {
+    const p = problems();
+    ['name', 'email'].forEach(k => { if (only && k !== only) return; box(k + '-err').textContent = p[k]; box(k).setAttribute('aria-invalid', p[k] ? 'true' : 'false'); });
+    return p;
+  }
+  function ready() { const p = problems(), w = document.querySelector('.co-paypal-wrap'); if (!w) return; w.inert = !!(p.name || p.email); box('pp-hint').hidden = !w.inert; }
+
+  MaCheckout.init(Object.assign({
+    productId:     'shoot',
+    productNameAr: 'تطبيق شوت',
+    basePrice:     75,
+    successUrl:    new URL('success.html', location.href).href.split(/[?#]/)[0],
+    methods:       ['moyasar', 'paypal']   // instant ones only: the key email leaves by itself
+  }, window.SHOOT_CONFIG));
+
+  const pay = MaCheckout.proceedToPayment;
+  MaCheckout.proceedToPayment = function () { const p = show(); if (p.name || p.email) { box(p.name ? 'name' : 'email').focus(); return; } return pay(); };
+  ['name', 'email'].forEach(k => { box(k).addEventListener('input', () => { if (box(k).getAttribute('aria-invalid') === 'true') show(k); ready(); }); box(k).addEventListener('change', () => { show(k); ready(); }); });
+  document.querySelector('.co-paypal-wrap').insertAdjacentHTML('beforebegin', '<p id="pp-hint" class="small">اكتب اسمك وبريدك أول عشان تدفع عبر PayPal</p>');
+  ready();
+</script>
+</body>
+</html>

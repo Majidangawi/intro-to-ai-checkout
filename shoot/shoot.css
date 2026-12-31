@@ -1,0 +1,82 @@
+/* Shoot | شوت: checkout + thank-you page. MA Studio design system (mas.css, unchanged copy), accent red.
+   Second half: the shared payment module (payments.css) dressed in the same system. */
+@font-face{font-family:"DM Sans";src:url(fonts/DMSans-latin-normal.woff2) format("woff2");font-weight:100 1000;font-display:swap;unicode-range:U+0000-024F,U+2000-206F,U+20A0-20CF,U+2100-214F}
+@font-face{font-family:"Noto Sans Arabic";src:url(fonts/NotoSansArabic-arabic-normal.woff2) format("woff2");font-weight:100 900;font-display:swap;unicode-range:U+0600-06FF,U+0750-077F,U+08A0-08FF,U+FB50-FDFF,U+FE70-FEFF}
+.page{inline-size:min(100% - 40px,1080px);margin-inline:auto}
+.top{display:flex;align-items:center;justify-content:space-between;padding-block:32px}
+.top .name{display:flex;align-items:baseline;gap:12px;font-size:2rem;font-weight:900;line-height:1.3}
+.top .name span{font-size:1.25rem;font-weight:400}
+.top img{inline-size:56px}
+.cols{display:grid;gap:48px;padding-block:24px 72px}
+.hero{display:flex;align-items:center;gap:24px}
+.aperture{inline-size:120px;flex:none}
+.hero h1{font-size:clamp(1.75rem,4.6vw,2.5rem);line-height:1.35}
+.price{display:flex;align-items:baseline;gap:10px;margin-block:28px 6px}
+.price b{font-size:4.5rem;font-weight:700;line-height:1;font-variant-numeric:tabular-nums}
+.price span{font-size:1.25rem}
+.list{list-style:none;padding:0;margin:0}
+.list li{border-block-start:1px solid var(--mas-line);padding-block:13px;line-height:1.7}
+.list li:last-child{border-block-end:1px solid var(--mas-line)}
+.small{font-size:.875rem;line-height:1.8;color:var(--mas-ink-2)}
+h2.block{font-size:1.125rem;font-weight:700;line-height:1.5;margin-block:32px 12px}
+h2.block:first-child{margin-block-start:0}
+[dir=ltr].in{unicode-bidi:isolate}
+.foot{border-block-start:1px solid var(--mas-line);padding-block:24px 40px;display:grid;gap:10px}
+.foot .maker{display:flex;align-items:center;gap:12px}
+.foot nav{display:flex;flex-wrap:wrap;gap:8px 24px}
+.foot a,.text-link{color:inherit;text-decoration:underline;text-underline-offset:.3em}
+.preview{background:var(--mas-white);color:var(--mas-black);text-align:center;padding:9px 16px;font-size:.875rem;font-weight:700;line-height:1.7}
+.mas-btn{line-height:1.4}
+@media (min-width:860px){.cols{grid-template-columns:minmax(0,1fr) minmax(0,440px);gap:88px;align-items:start;padding-block:40px 96px}.aperture{inline-size:150px}}
+
+/* thank-you page */
+.done{max-inline-size:640px;padding-block:24px 80px}
+.done h1{font-size:clamp(1.75rem,5vw,2.5rem);line-height:1.35;margin-block:28px 14px}
+.done .lead{font-size:1.0625rem;line-height:1.9;color:var(--mas-ink-2)}
+.done .mail{color:var(--mas-ink);font-weight:700;overflow-wrap:anywhere}
+.how{list-style:none;padding:0;margin:0;counter-reset:n}
+.how li{counter-increment:n;display:grid;grid-template-columns:32px 1fr;border-block-start:1px solid var(--mas-line);padding-block:14px;line-height:1.8}
+.how li::before{content:counter(n);font-weight:700}
+.how li:last-child{border-block-end:1px solid var(--mas-line)}
+
+/* ---------- the shared payment module ---------- */
+.co-field{margin-bottom:22px}
+.co-label{color:var(--mas-ink);font-size:.875rem;font-weight:500;margin-bottom:4px}
+.co-input{background:transparent;color:var(--mas-ink);font-family:inherit;font-size:1.0625rem;min-height:48px;padding:0;border:0;border-bottom:1px solid var(--mas-ink)!important;border-radius:0}
+.co-input:focus,.co-input:focus-visible{outline:0;border-bottom-width:2px!important}
+.co-input::placeholder{color:var(--mas-ink-3)}
+.co-input[aria-invalid=true],.co-input[style*="231, 76"]{border-bottom:2px solid var(--mas-red)!important}
+.err{display:block;min-height:1.6em;font-size:.875rem;line-height:1.6;color:var(--mas-ink)}
+.err:empty{display:none}
+.co-secure-note{color:var(--mas-ink-2);font-size:.875rem;line-height:1.7}
+.co-secure-note svg{display:none}
+.co-proceed-btn{background:var(--mas-red)!important;color:var(--mas-white)!important;border:1px solid var(--mas-red)!important;border-radius:0!important;font-family:inherit;font-weight:700!important;font-size:1.0625rem!important;letter-spacing:0;min-height:56px}
+.co-proceed-btn:hover{background:var(--mas-white)!important;border-color:var(--mas-white)!important;color:var(--mas-black)!important}
+.co-proceed-btn:active{transform:none}
+.co-proceed-btn:focus-visible{outline:2px solid var(--mas-white);outline-offset:3px}
+.co-or-divider{color:var(--mas-ink-2);font-size:.875rem;margin:28px 0 14px}
+.co-or-divider::before,.co-or-divider::after{background:var(--mas-line)}
+.co-paypal-wrap{color-scheme:light;background:transparent;border:0;border-radius:0;padding:0}
+.co-paypal-wrap[inert]{opacity:.35}
+#pp-hint{text-align:center;margin-block-end:10px}
+#pp-hint[hidden]{display:none}
+.co-paypal-label{color:var(--mas-ink-2);font-size:.875rem;direction:ltr}
+.co-paypal-label .usd{color:var(--mas-ink)}
+#paypal-msg{color:var(--mas-ink);font-size:.875rem}
+.you{border-block:1px solid var(--mas-line);padding-block:14px;margin-block-end:24px;display:grid;gap:2px;font-size:.9375rem;overflow-wrap:anywhere}
+.step-head{display:flex;justify-content:space-between;align-items:baseline}
+.step-head button{background:none;border:0;padding:10px 0;color:inherit;font:inherit;font-size:.875rem;text-decoration:underline;text-underline-offset:.3em;cursor:pointer}
+.inv{filter:invert(1)}
+
+/* Moyasar 1.14 replaces its mount point and styles itself with a tripled id + !important, so .mysr-form rules never reach it. */
+#step-payment #mysr-form-form-el#mysr-form-form-el#mysr-form-form-el#mysr-form-form-el{color:var(--mas-white)!important;direction:rtl!important;max-width:none!important;width:100%!important;padding:0!important;background:transparent!important}
+#step-payment #mysr-form-form-el#mysr-form-form-el#mysr-form-form-el#mysr-form-form-el :is(.mysr-form-label,.mysr-form-footer,.mysr-form-footer *){color:var(--mas-ink-2)!important;font-family:var(--mas-font)!important}
+#step-payment #mysr-form-form-el#mysr-form-form-el#mysr-form-form-el#mysr-form-form-el .mysr-form-label{color:var(--mas-white)!important;font-size:.875rem!important}
+#step-payment #mysr-form-form-el#mysr-form-form-el#mysr-form-form-el#mysr-form-form-el :is(.mysr-form-requiredAlert,.mysr-form-inputAlert){color:var(--mas-white)!important;font-weight:700!important}
+#step-payment #mysr-form-form-el#mysr-form-form-el#mysr-form-form-el#mysr-form-form-el input.mysr-form-input{background:transparent!important;color:var(--mas-white)!important;border:1px solid var(--mas-ink-3)!important;border-radius:0!important;box-shadow:none!important;min-height:50px!important;font-family:var(--mas-font)!important}
+#step-payment #mysr-form-form-el#mysr-form-form-el#mysr-form-form-el#mysr-form-form-el input.mysr-form-input:focus{border-color:var(--mas-white)!important}
+#step-payment #mysr-form-form-el#mysr-form-form-el#mysr-form-form-el#mysr-form-form-el input.mysr-form-input::placeholder{color:var(--mas-ink-3)!important}
+#step-payment #mysr-form-form-el#mysr-form-form-el#mysr-form-form-el#mysr-form-form-el .mysr-form-cardInfo{direction:ltr!important}
+#step-payment #mysr-form-form-el#mysr-form-form-el#mysr-form-form-el#mysr-form-form-el button.mysr-form-button{background:var(--mas-red)!important;color:var(--mas-white)!important;border:1px solid var(--mas-red)!important;border-radius:0!important;min-height:56px!important;font-family:var(--mas-font)!important;font-weight:700!important;font-size:1.0625rem!important}
+#step-payment #mysr-form-form-el#mysr-form-form-el#mysr-form-form-el#mysr-form-form-el button.mysr-form-button:hover{background:var(--mas-white)!important;color:var(--mas-black)!important;border-color:var(--mas-white)!important}
+#step-payment #mysr-form-form-el#mysr-form-form-el#mysr-form-form-el#mysr-form-form-el button.mysr-form-button:focus-visible{outline:2px solid var(--mas-white)!important;outline-offset:3px!important}
