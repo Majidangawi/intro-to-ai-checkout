@@ -46,6 +46,14 @@ h2.block:first-child{margin-block-start:0}
 .co-input:focus,.co-input:focus-visible{outline:0;border-bottom-width:2px!important}
 .co-input::placeholder{color:var(--mas-ink-3)}
 .co-input[aria-invalid=true],.co-input[style*="231, 76"]{border-bottom:2px solid var(--mas-red)!important}
+.code-toggle{background:none;border:0;padding:12px 0;color:inherit;font:inherit;font-size:.9375rem;text-decoration:underline;text-underline-offset:.3em;cursor:pointer}
+#code-panel{padding-block:6px 4px}
+.code-row{display:flex;gap:16px;align-items:end}
+.code-row .co-input{flex:1;min-inline-size:0;text-transform:uppercase;text-align:right}
+.code-row .co-input:disabled{opacity:1;-webkit-text-fill-color:currentColor}
+.code-row .mas-btn{flex:none;min-block-size:48px;padding-inline:22px;font-family:inherit}
+#code-msg{min-block-size:1.8em;margin-block-start:6px;color:var(--mas-ink)}
+#ma-payment-methods[inert]{opacity:.35}
 .err{display:block;min-height:1.6em;font-size:.875rem;line-height:1.6;color:var(--mas-ink)}
 .err:empty{display:none}
 .co-secure-note{color:var(--mas-ink-2);font-size:.875rem;line-height:1.7}
